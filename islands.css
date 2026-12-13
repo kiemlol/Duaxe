@@ -65,3 +65,10 @@
     bottom: 4.8%;
   }
 }
+
+#courses #danang { grid-column: 1 / -1; }
+#courses #danang:not([aria-pressed='true']) { background: #d7f7f4; }
+#changeCourse { flex-wrap: wrap; }
+@media (max-aspect-ratio: 1/1) {
+  #home #pickRide { bottom: 41%; }
+}

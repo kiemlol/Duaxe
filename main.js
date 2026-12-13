@@ -94,7 +94,8 @@ function resize() {
 }
 resize()
 const queryMap = new URLSearchParams(location.search).get('map')
-const initialMap = ids.includes(queryMap) ? queryMap : 'japan'
+// The isolated playtest opens directly on the new course; older courses remain selectable.
+const initialMap = ids.includes(queryMap) ? queryMap : 'danang'
 async function boot() {
   const loader = $('loading')
   const panel = loader.firstElementChild
@@ -384,7 +385,9 @@ function standings() {
 function minimap() {
   map.clearRect(0, 0, 352, 352)
   const xy = (p) =>
-    courses[courseId].path
+    courseId === 'danang'
+      ? [77 + p.x * 0.49, 232 + p.z * 0.49]
+      : courses[courseId].path
       ? courseId === 'dino'
         ? [49 + p.x * 0.46, 250 + p.z * 0.46]
         : [89 + p.x * 0.47, 202 + p.z * 0.47]
@@ -1162,6 +1165,10 @@ function movePlayer(dt) {
     announce((valley?.hitLabel || 'CHOÁNG') + '  ' + me.stun + ' s', me.stun)
     for (let k of [1, 2.01, 2.6, 4.17])
       note(158 * k, 2.41, 0.54 / k, 0, 'sine', 156 * k)
+  }
+  if (me.stun <= 0 && valley?.takeFestivalBoost?.()) {
+    turbo(1.65, 'PHÁO HOA SÔNG HÀN!', 70)
+    energy = Math.min(1, energy + 0.2)
   }
   for (let [pos, x] of pads)
     if (

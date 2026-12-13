@@ -24,6 +24,7 @@ const titles = {
   rex: 'T-REX TRUY ĐUỔI',
   mummy: 'BÀN TAY XÁC ƯỚP',
   get jump() {
+    if (courseId === 'danang') return 'BAY QUA BỜ BIỂN MỸ KHÊ'
     return courseId === 'pirate'
       ? 'VƯỢT EO BIỂN'
       : courseId === 'dino'
@@ -35,6 +36,7 @@ const titles = {
   pass: 'VƯỢT HẠNG',
   turbo: 'TĂNG TỐC',
   get hit() {
+    if (courseId === 'danang') return 'CHƯỚNG NGẠI SÔNG HÀN'
     return courseId === 'pirate'
       ? 'BẪY HẢI TẶC'
       : courseId === 'dino'

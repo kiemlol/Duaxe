@@ -146,3 +146,15 @@ Dùng Node.js 22.12 trở lên và npm. Chạy `npm ci`, sau đó `npm run dev`.
 - sky.js vẽ một bầu trời 360° duy nhất lúc khởi động. Núi, mây và mặt trời giữ nguyên phương khi máy quay xoay theo đường đua. Các giấy phép thư viện và phông chữ nằm trong licenses.
 
 Đường đua và cơ chế được phát triển dựa trên các cảnh nhìn thấy trong video tham khảo. Các đoạn ngoài khung hình, cách tính điểm tăng tốc, hiệu ứng vật phẩm và AI là thiết kế riêng.
+
+
+## Bản thử Đà Nẵng · Sông Hàn
+
+Nhánh thử nghiệm bổ sung đường đua arcade 1.800 m, ba vòng, với cổng xuất phát Đà Nẵng, Cầu Rồng, phố ven sông, đường biển Mỹ Khê và khúc cua lấy cảm hứng từ Sơn Trà. Đây là một đường đua hư cấu, không phải bản đồ giao thông. Bốn đường đua trước vẫn có thể chọn từ màn hình chính. Bản HTML offline đã phát hành ở thư mục gốc không ghi đè; để tạo bản offline mới dùng lệnh dưới đây.
+
+- Chạy thử: `npm ci`, `npm run dev`, mở `/?map=danang`.
+- Kiểm tra: `node --test *.test.mjs`; tạo bản static: `npm run build`.
+- Xuất bản offline mới (tùy chọn): `npm run offline`.
+- Trong cuộc đua: nhìn vạch cảnh báo ở Cầu Rồng, né rào và thúng chai, giữ lái qua gió ven biển, đón làn tăng tốc ở lễ hội pháo hoa Sông Hàn.
+
+Cảm hứng thắng cảnh: [Cầu Rồng](https://danangfantasticity.com/en/places-to-visit/dragon-bridge), [Mỹ Khê](https://danangfantasticity.com/en/bien-my-khe), [Sơn Trà](https://danangfantasticity.com/en/heritage-landscape/the-son-tra-peninsula).

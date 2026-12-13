@@ -11,6 +11,8 @@ const basic = new T.MeshBasicMaterial({
 import { courses } from './courses.js'
 import { buildIslands, islandSky } from './islands.js'
 import { buildEgypt } from './egypt.js'
+import { buildDanang, danangSky, danangHeight } from './danang.js'
+import { createDanangEvents } from './danang-events.js'
 import { createSky } from './sky.js'
 import { library, progress } from './library.js'
 const atlas = {}
@@ -294,9 +296,10 @@ async function loadModels(buffer) {
 }
 
 export async function init(id) {
-  const fonts = document.fonts
-    .load('161px Anton', 'SAKURA XUẤT PHÁT')
-    .catch(() => {})
+  const fonts = Promise.all([
+    document.fonts.load('161px Anton', 'SAKURA XUẤT PHÁT'),
+    document.fonts.load('800 69px "Be Vietnam Pro"', 'ĐÀ NẴNG CẦU RỒNG MỸ KHÊ SƠN TRÀ SÔNG HÀN'),
+  ]).catch(() => {})
   const bytes = await library()
   progress(72, 'Đang chuẩn bị thú cưỡi')
   // GLB's own header gives the byte length of each packed library.
@@ -325,7 +328,8 @@ export function getCourse(id, background = false) {
 async function createCourse(courseId, background) {
   const course = courses[courseId],
     egypt = courseId === 'egypt',
-    island = !!course.path,
+    danang = courseId === 'danang',
+    island = !!course.path && !danang,
     dino = courseId === 'dino'
   if (island && islandBytes) {
     await (islandLoading ??= loadModels(islandBytes).catch((e) => {
@@ -343,7 +347,9 @@ async function createCourse(courseId, background) {
     await rest()
   }
   const scene = new T.Group()
-  const fog = island
+  const fog = danang
+    ? new T.Fog(0xc6c3dc, 88, 250)
+    : island
     ? new T.Fog(dino ? 0xffac76 : 0xcaf9f9, 60, 195)
     : egypt
       ? new T.Fog(0xffd595, 81, 214)
@@ -411,7 +417,7 @@ async function createCourse(courseId, background) {
   const hill = (d, a, b, h) =>
     d > a && d < b ? h * Math.sin(((d - a) / (b - a)) * Math.PI) ** 2 : 0
   const height = (d) =>
-    island
+    danang ? danangHeight(d) : island
       ? hill(d, 85, 268, 4) +
         hill(d, 353, 575, 5) +
         hill(d, course.jump - 95, course.jump + 136, 11) +
@@ -467,7 +473,7 @@ async function createCourse(courseId, background) {
   function bend(d) {
     return frame(d + 10).dir.dot(frame(d - 6).r)
   }
-  const pads = island
+  const pads = (island || danang)
     ? course.pads
     : egypt
       ? [
@@ -514,7 +520,7 @@ async function createCourse(courseId, background) {
           [1535, 0],
         ]
   const parcels = (
-    island
+    (island || danang)
       ? course.boxes
       : egypt
         ? [
@@ -616,13 +622,13 @@ async function createCourse(courseId, background) {
     const t = (wrap(d) - TAKEOFF) / (LANDING - TAKEOFF)
     return airborne(d) ? 4 * t * (1 - t) * 2.18 : 0
   }
-  const bells = (egypt || island ? [] : [338, 1346]).map((d, i) => ({
+  const bells = (egypt || island || danang ? [] : [338, 1346]).map((d, i) => ({
     d,
     phase: i * 1.79,
     base: frame(d),
   }))
   const fans =
-    egypt || island
+    egypt || island || danang
       ? []
       : [
           { d: 394, side: 1 },
@@ -1041,7 +1047,7 @@ async function createCourse(courseId, background) {
     }
   }
   function updateWorld(d, t, clock, sweep = false) {
-    if (island) valley.scenery(d, t, clock)
+    if (island || danang) valley.scenery(d, t, clock, sweep)
     else if (!egypt) animateObstacles(d, t, clock)
     for (let { mesh, objects, end } of groups) {
       let n = 0
@@ -1068,7 +1074,16 @@ async function createCourse(courseId, background) {
     }
   }
 
-  if (island) {
+  if (danang) {
+    const landscape = buildDanang({ scene, frame, gap, L, pads, face, batch, TAKEOFF, LANDING, texture, rnd })
+    valley = createDanangEvents({ scene, frame, gap, L })
+    const animateEvents = valley.scenery
+    valley.scenery = (d, t, clock, sweep) => {
+      landscape(d, t, sweep)
+      animateEvents.call(valley, d, t, clock)
+    }
+    placeGifts()
+  } else if (island) {
     valley = buildIslands({
       scene,
       frame,
@@ -1112,7 +1127,7 @@ async function createCourse(courseId, background) {
   }
   instances()
   await rest()
-  const sky = createSky(egypt, island ? islandSky(dino) : null)
+  const sky = createSky(egypt, danang ? danangSky() : island ? islandSky(dino) : null)
   scene.add(sky)
   const circuit = Array.from({ length: L / 5 + 1 }, (_, i) => frame(i * 5).p)
   return {

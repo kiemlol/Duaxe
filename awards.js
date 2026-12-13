@@ -53,7 +53,7 @@ function festivalSky() {
       [0.36, '#332166'],
       [
         0.7,
-        courseId === 'pirate'
+        ['pirate', 'danang'].includes(courseId)
           ? '#16789a'
           : courseId === 'dino'
             ? '#c44329'
@@ -195,7 +195,7 @@ export function buildStage(renderer) {
   const gold = '#ffbe42',
     ink = '#211629',
     red =
-      courseId === 'pirate'
+      ['pirate', 'danang'].includes(courseId)
         ? '#067787'
         : courseId === 'dino'
           ? '#195042'
@@ -220,6 +220,23 @@ export function buildStage(renderer) {
       put(model('Volcano'), side * 19, -4, -31, 0.64)
       put(model('Canopy'), side * 9.5, 0, -8, 0.92)
       put(model('Cycad'), side * 6.1, -0.6, -4, 1.23)
+    } else if (courseId === 'danang') {
+      const x = side * 9.2, z = -5.7
+      const palm = put(new T.Mesh(new T.CylinderGeometry(.13, .24, 3.7, 7),
+        new T.MeshBasicMaterial({color:'#8c6653'})), x, 1.6, z)
+      palm.rotation.z = side * .13
+      for (let j = 0; j < 6; j++) {
+        const a = j * Math.PI / 3
+        const canopy = put(new T.Mesh(new T.IcosahedronGeometry(1, 0),
+          new T.MeshBasicMaterial({color:j%2?'#508665':'#82ac78'})),
+          x + Math.cos(a)*.79, 3.44, z + Math.sin(a)*.79, 1, -a)
+        canopy.scale.set(1.3, .21, .35)
+      }
+      for (let j = 0; j < 5; j++) {
+        const col = j % 2 ? '#ffb14d' : '#ffd06f'
+        put(new T.Mesh(new T.IcosahedronGeometry(.59, 0), new T.MeshBasicMaterial({color:col})),
+          side * (6.5 + j * .79), 1.25 + Math.sin(j * .85) * .65, -8.6)
+      }
     } else if (egypt) {
       put(model('Pyramid'), side * 8, -2, -16, 6.8, 0.24)
       put(model('Obelisk'), side * 7.36, 0, -3.5, 0.53, -side * 0.24)
