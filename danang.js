@@ -1,6 +1,7 @@
 import { buildDanangRoad } from './danang-road-v2.js'
 import { buildDanangLandscape } from './danang-landscape-v2.js'
 import * as T from 'three'
+import { mountDanangBlender } from './danang-assets-v3.js'
 
 const PI = Math.PI
 const between = (d, a, b) => d >= a && d < b
@@ -57,7 +58,7 @@ export function danangSky() {
   return c
 }
 
-export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,texture,rnd}) {
+export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,texture,rnd,blender=null}) {
   const v=(x,y,z)=>new T.Vector3(x,y,z)
   const side=[-1,1]
   const meshes = new Map()
@@ -80,13 +81,16 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     const items=meshes.get('box')||[];items.push([object.matrix.clone(),ink]);meshes.set('box',items)
   }
   // Road V2 is supplied independently from the landmark/river composition.
-  buildDanangRoad({scene,frame,L,pads,face,batch,TAKEOFF,LANDING,texture,rnd})
+  buildDanangRoad({scene,frame,L,pads,face,batch,TAKEOFF,LANDING,texture,rnd,hanBlender:!!blender,dragonBlender:!!blender})
   // Physical markings stay crisp in the distance, above the fine asphalt texture.
   for(let d=10;d<L-6;d+=8){
     if(d+3.6>TAKEOFF-8 && d<LANDING+7)continue
     if(pads.some(([p])=>Math.abs(gap(d+1.8-p))<5.9))continue
     const a=frame(d),b=frame(d+3.6)
-    for(const [x,w,ink] of [[-3.05,.093,'#bdcacf'],[0,.13,'#ebc27b'],[3.05,.093,'#bdcacf']])
+    const bridgeMarks = blender && d >= 426 && d < 709
+    const marks = bridgeMarks ? [[-2.12,.12,'#eddfc9'],[2.12,.12,'#eddfc9']] :
+      [[-3.05,.093,'#bdcacf'],[0,.13,'#ebc27b'],[3.05,.093,'#bdcacf']]
+    for(const [x,w,ink] of marks)
       face(a.at(x-w/2,.032),a.at(x+w/2,.032),b.at(x+w/2,.032),b.at(x-w/2,.032),ink)
     if(d%80===10)batch()
   }
@@ -109,10 +113,12 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     quad(off(east,14),()=>400,-.90,-.92,'#718783')
     if(z<-225||z>=-165){
       quad(()=>400,off(shore,-34),-.92,-.96,'#889b85')
-      quad(off(shore,-34),off(shore,-17),-.96,-1.06,'#cfac89')
-      quad(off(shore,-17),off(shore,-8),-1.06,-1.25,'#f7d89f')
-      quad(off(shore,-8),off(shore,-2),-1.25,-1.67,'#ead2a9')
-      quad(off(shore,-2),shore,-1.67,-1.98,'#a3c7bc')
+      if(!blender || !(between(z,-415,-225)||between(z,-165,100))){
+        quad(off(shore,-34),off(shore,-17),-.96,-1.06,'#cfac89')
+        quad(off(shore,-17),off(shore,-8),-1.06,-1.25,'#f7d89f')
+        quad(off(shore,-8),off(shore,-2),-1.25,-1.67,'#ead2a9')
+        quad(off(shore,-2),shore,-1.67,-1.98,'#a3c7bc')
+      }
     }
     if(z%35===-5||z%35===30) {
       for(const [x,s] of [[west(z),-1],[east(z),1]]){
@@ -181,7 +187,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
   }))
   water.rotation.x=-PI/2;water.position.set(167,-2.05,-106);scene.add(water)
 
-  for(const [start,end,tint] of [[424,704,'#b67840'],[1390,1630,'#566e7f']])
+  for(const [start,end,tint] of (blender ? [[1390,1454,'#566e7f'],[1582,1630,'#566e7f']] : [[424,704,'#b67840'],[1390,1630,'#566e7f']]))
     for(let d=start;d<end;d+=32){
       const a=frame(d)
       for(const s of side){
@@ -190,6 +196,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
       }
       span(a.at(-7.15,-.96),a.at(7.15,-.96),.8,.69,tint)
     }
+  if (!blender) {
   // Cầu Rồng: silhouette-first ochre ribs, woven scales, a readable head and warm light.
   const gold='#dfa039',light='#ffe3a3',shadow='#8f4b33', ember='#ffbf64'
   const dragon=(d)=>{
@@ -259,7 +266,13 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     face(p,fin,u,u,t>.65?'#ffd681':'#ba6b31')
   }
   batch()
-  buildDanangLandscape({scene,frame,gap,L,TAKEOFF,LANDING,texture,rnd})
+  }
+  const inherited = buildDanangLandscape({scene,frame,gap,L,TAKEOFF,LANDING,texture,rnd,blender})
+  if(blender){
+    const replaced = /nhà phố|Nhà thờ hồng|Mỹ Khê • (khách sạn|hàng dừa|chòi cứu hộ)|triền núi|Bảng hiệu/
+    for(const o of inherited.children)if(replaced.test(o.name))o.visible=false
+    mountDanangBlender({scene,frame,assets:blender})
+  }
   // Return crossing: layered stay cables and warm lantern-lit riverfront.
   for(let i=0;i<21;i++){
     const z=-326+i*24, x=west(z)-3.45
@@ -288,6 +301,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     }
   }
   function paletteSails(i){return i%3===1?'#e79380':'#edc982'}
+  if(!blender) {
   for(const d of [1457,1544]){
     const a=frame(d)
     const low=a.at(11.45,-1.8,-6), mid=a.at(11.11,6.2,-2), top=a.at(9.73,16.7,6)
@@ -302,7 +316,9 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     for(let level=0;level<4;level++)
       piece('box',low.clone().lerp(mid,.08*level),[2.86-level*.31,.42,3.22-level*.3],'#508097')
   }
+  }
   for(const s of side)for(let d=1406;d<1618;d+=5.5){
+    if(blender&&d>=1454&&d<1583)continue
     const a=frame(d), b=frame(d+5.5)
     const p=a.at(s*8.25,3.18+Math.sin(d*.57)*.16), q=b.at(s*8.25,3.18+Math.sin((d+5.5)*.57)*.16)
     span(p,q,.045,.045,'#9f7680')

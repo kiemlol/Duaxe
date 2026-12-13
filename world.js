@@ -12,6 +12,7 @@ import { courses } from './courses.js'
 import { buildIslands, islandSky } from './islands.js'
 import { buildEgypt } from './egypt.js'
 import { buildDanang, danangSky, danangHeight } from './danang.js'
+import { getDanangBlender } from './danang-assets-v3.js'
 import { createDanangEvents } from './danang-events.js'
 import { createSky } from './sky.js'
 import { library, progress } from './library.js'
@@ -235,6 +236,7 @@ export function swapMounts(a, b) {
 // The renderer, actors and animated skeletons stay alive for the entire session.
 // Every track captures its own distances, obstacles, scenery and random seed.
 export let courseId,
+  blenderArt,
   egypt,
   L,
   wrap,
@@ -261,6 +263,7 @@ export function activate(track) {
   if (root) scene.remove(root)
   ;({
     courseId,
+    blenderArt,
     egypt,
     L,
     wrap,
@@ -331,6 +334,10 @@ async function createCourse(courseId, background) {
     danang = courseId === 'danang',
     island = !!course.path && !danang,
     dino = courseId === 'dino'
+  const blender = danang ? await getDanangBlender().catch((error)=>{
+    console.warn('Đà Nẵng: tải mô hình Blender chưa thành công, dùng bản dự phòng.',error)
+    return null
+  }) : null
   if (island && islandBytes) {
     await (islandLoading ??= loadModels(islandBytes).catch((e) => {
       islandLoading = null
@@ -1075,7 +1082,7 @@ async function createCourse(courseId, background) {
   }
 
   if (danang) {
-    const landscape = buildDanang({ scene, frame, gap, L, pads, face, batch, TAKEOFF, LANDING, texture, rnd })
+    const landscape = buildDanang({ scene, frame, gap, L, pads, face, batch, TAKEOFF, LANDING, texture, rnd, blender })
     valley = createDanangEvents({ scene, frame, gap, L })
     const animateEvents = valley.scenery
     valley.scenery = (d, t, clock, sweep) => {
@@ -1134,6 +1141,7 @@ async function createCourse(courseId, background) {
     root: scene,
     fog,
     courseId,
+    blenderArt: !!blender,
     egypt,
     L,
     wrap,

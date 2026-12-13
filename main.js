@@ -44,6 +44,7 @@ import {
   circuit,
   egypt,
   courseId,
+  blenderArt,
   valley,
   camera,
   V,
@@ -124,6 +125,11 @@ function syncCourse() {
   document.body.classList.toggle('egypt', egypt)
   document.body.dataset.course = courseId
   document.title = courses[courseId].name + ' • Sakura Sky Cup'
+  if(courseId==='danang') {
+    $('danang').querySelector('small').textContent = blenderArt
+      ? '1.800 m · BLENDER V3'
+      : '1.800 m · ĐỒ HỌA DỰ PHÒNG'
+  }
   for (const id of ids) {
     $(id).setAttribute('aria-pressed', String(courseId === id))
     $('to-' + id).hidden = id === courseId

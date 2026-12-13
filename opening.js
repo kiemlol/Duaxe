@@ -190,8 +190,17 @@ export function makeOpening(renderer, rs) {
           pos = fr.at(27-17*a, 23-11*a, -39+18*a)
           look = fr.at(-1, 4.3, 29-7*a)
         } else if (k === 1) {
-          pos = fr.at(17-7*a, 15-6*a, -22-4*a)
-          look = fr.at(-8.3, 6, 16+13*a)
+          // A short side orbit reveals the actual layered head profile
+          // before moving along the bridge's golden arches.
+          if (a < .53) {
+            const q=a/.53
+            pos=fr.at(30-4*q,11-2*q, -2+12*q)
+            look=frame(449).at(-10.1,7.45,0)
+          } else {
+            const q=(a-.53)/.47
+            pos=fr.at(26-8*q,9+2*q,10+10*q)
+            look=frame(449+31*q).at(-10.1,7.45+1.3*q)
+          }
         } else {
           pos = fr.at(17-12*a, 14-4*a, -27+18*a)
           look = fr.at(-5, 2.2, 34+15*a)

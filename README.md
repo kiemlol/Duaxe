@@ -159,3 +159,7 @@ Nhánh thử nghiệm bổ sung đường đua arcade 1.800 m, ba vòng, với c
 - Trong cuộc đua: nhìn vạch cảnh báo ở Cầu Rồng, né rào và thúng chai, giữ lái qua gió ven biển, đón làn tăng tốc ở lễ hội pháo hoa Sông Hàn.
 
 Cảm hứng thắng cảnh: [Cầu Rồng](https://danangfantasticity.com/en/places-to-visit/dragon-bridge), [Mỹ Khê](https://danangfantasticity.com/en/bien-my-khe), [Sơn Trà](https://danangfantasticity.com/en/heritage-landscape/the-son-tra-peninsula).
+
+### V3: mô hình Blender
+
+Bộ Cầu Rồng, cầu Sông Hàn, nhà phố, cảnh bãi biển và địa hình mới được dựng bằng Blender. Xem [nguồn mô hình và cách xuất lại](models/danang-v3/README.md). Đường đua và các chướng ngại/sự kiện giữ nguyên.

@@ -36,7 +36,7 @@ function lettering(texture) {
   })
 }
 
-export function buildDanangLandscape({ scene, frame, texture }) {
+export function buildDanangLandscape({ scene, frame, texture, blender = null }) {
   // Isolated seed: a detail added to the boardwalk must not move a pickup.
   let seed = 78651
   const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
@@ -264,7 +264,7 @@ export function buildDanangLandscape({ scene, frame, texture }) {
     const f=row(d,1,9.7,-.19)
     box(f,0,-1.27,.7,6.8,2.25,2.5,'#a59384')
     if(i%3!==1) {
-      shadeTree(f(0,-.31,1.1),range(3.3,5.7))
+      if(!blender)shadeTree(f(0,-.31,1.1),range(3.3,5.7))
       box(f,0,.01,1,3.9,.59,1.61,'#ebc7a7')
       flowers(f,0,.44,.72,3)
     } else {

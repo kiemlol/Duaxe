@@ -28,7 +28,7 @@ function district(d) {
             : 'quay'
 }
 
-function roadPaint(c, w, h) {
+function roadPaint(c, w, h, marks = true) {
   // Slightly blue tarmac in the shade; warm reflected sky on the racing line.
   const g = c.createLinearGradient(0, 0, w, 0)
   for (const [t, col] of [
@@ -80,11 +80,11 @@ function roadPaint(c, w, h) {
     c.fillStyle = '#fff6cd'
     c.fillRect(x, 0, 6, h)
     c.fillStyle = '#d7d9d6'
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < (marks ? 3 : 0); i++)
       c.fillRect((0.5 + s * 0.248) * w - 2, ((i + 0.31) * h) / 3, 4, 0.102 * h)
   }
   c.fillStyle = '#edc176'
-  for (let i = 0; i < 3; i++)
+  for (let i = 0; i < (marks ? 3 : 0); i++)
     c.fillRect(w / 2 - 3, ((i + 0.31) * h) / 3, 6, h * 0.102)
 }
 
@@ -99,8 +99,10 @@ export function buildDanangRoad({
   TAKEOFF,
   LANDING,
   texture,
+  hanBlender = false,
+  dragonBlender = false,
 }) {
-  const tile = texture(512, 1024, roadPaint)
+  const tile = texture(512, 1024, (c,w,h)=>roadPaint(c,w,h,!dragonBlender))
   tile.wrapT = T.RepeatWrapping
   tile.anisotropy = 4
   tile.colorSpace = T.SRGBColorSpace
@@ -239,6 +241,7 @@ export function buildDanangRoad({
       b = fs[d / 2 + 1]
     const kind = district(d)
     const [dye, mid, lit, base] = sections[kind]
+    const hanRails = hanBlender && d >= 1458 && d < 1582
     const viaduct = kind === 'dragon' || kind === 'lantern'
     const launch = d >= TAKEOFF - 16 && d < TAKEOFF
     const arrival = d >= LANDING && d < LANDING + 14
@@ -257,6 +260,7 @@ export function buildDanangRoad({
       side(7.08, 0.12, 7.57, 0.13, '#36465a')
       side(7.57, 0.13, 7.57, -0.84, navy)
       side(7.57, -0.59, 7.61, -0.48, viaduct ? mid : silver)
+      if (!hanRails) {
       const bar = (x, h, w, color, cap) => {
         side(x, h, x, h + w, color)
         side(x, h + w, x + 0.21, h + w, cap)
@@ -308,6 +312,7 @@ export function buildDanangRoad({
           )
         }
       }
+      }
       if (launch || arrival) {
         const row = launch ? '#ffd65c' : '#72efed'
         side(5.58, 0.014, 5.94, 0.014, row)
@@ -324,6 +329,7 @@ export function buildDanangRoad({
       }
       if (
         d % 24 === 0 &&
+        !hanRails &&
         !launch &&
         !arrival &&
         !(d > 397 && d < 472) &&
@@ -333,7 +339,7 @@ export function buildDanangRoad({
       )
         fixtures(a, s, kind, d / 24)
       // Curves reflect the actual spline instead of a fixed sequence of turns.
-      if (d % 12 === 0 && !launch && !arrival && d > 33 && d < L - 40) {
+      if (d % 12 === 0 && !hanRails && !launch && !arrival && d > 33 && d < L - 40) {
         const k = fs[(d + 12) / 2].dir.dot(fs[(d - 12) / 2].r)
         if (Math.abs(k) > 0.254 && Math.sign(k) === -s) {
           const p = (x, y, z = 0) => a.at(x * s, y, z)
