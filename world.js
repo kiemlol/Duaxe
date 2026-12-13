@@ -348,7 +348,7 @@ async function createCourse(courseId, background) {
   }
   const scene = new T.Group()
   const fog = danang
-    ? new T.Fog(0xc6c3dc, 88, 250)
+    ? new T.Fog(0xaeb3cc, 106, 268)
     : island
     ? new T.Fog(dino ? 0xffac76 : 0xcaf9f9, 60, 195)
     : egypt

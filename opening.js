@@ -185,7 +185,18 @@ export function makeOpening(renderer, rs) {
       const d = courses[courseId].intro[k],
         fr = frame(d)
       let pos, look
-      if (k === 0) {
+      if (courseId === 'danang') {
+        if (k === 0) {
+          pos = fr.at(27-17*a, 23-11*a, -39+18*a)
+          look = fr.at(-1, 4.3, 29-7*a)
+        } else if (k === 1) {
+          pos = fr.at(17-7*a, 15-6*a, -22-4*a)
+          look = fr.at(-8.3, 6, 16+13*a)
+        } else {
+          pos = fr.at(17-12*a, 14-4*a, -27+18*a)
+          look = fr.at(-5, 2.2, 34+15*a)
+        }
+      } else if (k === 0) {
         pos = fr.at(26 - 19 * a, 30 - 16 * a, -56 + a * 35)
         look = fr.at(0, 4, 36 - 13 * a)
       } else if (k === 1) {

@@ -138,7 +138,7 @@ export const courses = {
     record: 'danang-han-river-record',
     point: 'CẦU RỒNG',
     air: 'BỜ BIỂN MỸ KHÊ',
-    intro: [17, 485, 955],
+    intro: [17, 445, 955],
     jump: 940,
     color: 0xffd27d,
     help: 'Né rào chắn và thuyền thúng. Chọn làn an toàn ở Cầu Rồng, giữ lái khi gió tạt, xuyên cổng pháo hoa để tăng tốc.',

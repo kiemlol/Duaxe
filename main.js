@@ -407,6 +407,26 @@ function minimap() {
     map.lineWidth = w
     map.stroke()
   }
+  if (courseId === 'danang') {
+    map.save()
+    map.lineCap = 'round'
+    const legs = [[0,83,'#f0c476'],[83,145,'#ee9b5c'],[145,227,'#5ac7d2'],
+      [227,278,'#92be85'],[278,330,'#dc88ab'],[330,360,'#f0c476']]
+    for (const [start,end,color] of legs) {
+      map.beginPath()
+      for(let i=start;i<=end;i++) map.lineTo(...xy(circuit[i]))
+      map.strokeStyle=color
+      map.lineWidth=9
+      map.stroke()
+    }
+    const [x,y]=xy(circuit[0])
+    map.fillStyle='#1c2947'
+    map.fillRect(x-9,y-7,18,14)
+    map.fillStyle='#fff4d6'
+    for(let row=0;row<2;row++)for(let col=0;col<4;col++)
+      if((row+col)%2===0)map.fillRect(x-8+col*4,y-6+row*6,4,6)
+    map.restore()
+  }
   if (valley)
     for (const s of valley.sites) {
       const [x, y] = xy(s.base.p)

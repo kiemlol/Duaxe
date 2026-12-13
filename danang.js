@@ -1,3 +1,5 @@
+import { buildDanangRoad } from './danang-road-v2.js'
+import { buildDanangLandscape } from './danang-landscape-v2.js'
 import * as T from 'three'
 
 const PI = Math.PI
@@ -12,33 +14,45 @@ export function danangHeight(d) {
 
 export function danangSky() {
   const c = document.createElement('canvas')
-  c.width = 2048; c.height = 1024
+  c.width = 2560; c.height = 1280
   const ctx = c.getContext('2d')
-  const gradient = ctx.createLinearGradient(0, 0, 0, 700)
-  ;['#222959','#3b5792','#b689aa','#ffcc9e','#f3c4ac'].forEach((color,i) =>
-    gradient.addColorStop([0,.32,.58,.76,1][i],color))
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,c.width,c.height)
-  for (const x of [-1320, 728, 2776]) {
-    const glow=ctx.createRadialGradient(x,454,14,x,454,190)
-    glow.addColorStop(0,'#fff0bca8');glow.addColorStop(1,'#ff9c7f00')
-    ctx.fillStyle=glow;ctx.fillRect(x-190,264,380,380)
-    ctx.fillStyle='#fff2c8';ctx.beginPath();ctx.arc(x,454,36,0,PI*2);ctx.fill()
+  const sky = ctx.createLinearGradient(0, 0, 0, 730)
+  ;['#151e48','#254876','#6d6795','#d68c98','#ffbc91','#ffe1aa'].forEach((color,i) =>
+    sky.addColorStop([0,.37,.57,.70,.83,1][i],color))
+  ctx.fillStyle=sky;ctx.fillRect(0,0,c.width,c.height)
+  for (let i=0;i<160;i++) {
+    const x=(i*727.33)%2560,y=(i*67.28)%424
+    ctx.fillStyle=i%8?'#dce8ff4d':'#fff1d3b0'
+    const r=i%5===0?1.45:.68
+    ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill()
   }
-  for (let i=0;i<28;i++) {
-    const x=i*87%2048,y=362+(i*67%85)
-    ctx.fillStyle=i%3 ? '#ffd7be59' : '#ffe0cc89'
-    for (const x0 of [x-2048,x,x+2048]) {
-      ctx.beginPath();ctx.ellipse(x0,y,74+i%5*15,4+i%4,-.04,0,PI*2);ctx.fill()
+  for (const x of [-1709,851,3411]) {
+    const glow=ctx.createRadialGradient(x,604,26,x,604,263)
+    glow.addColorStop(0,'#ffe6aea0');glow.addColorStop(.48,'#ffb49638');glow.addColorStop(1,'#ff9c7f00')
+    ctx.fillStyle=glow;ctx.fillRect(x-263,341,526,526)
+    ctx.fillStyle='#fff0bc';ctx.beginPath();ctx.arc(x,603,43,0,PI*2);ctx.fill()
+  }
+  // Hand-drawn tapered clouds with soft light on their lower edges.
+  for (let i=0;i<31;i++) {
+    const x=i*179.6%2560,y=441+(i*73%144),w=45+17*(i%9)
+    for(const cx of [x-2560,x,x+2560]){
+      const shape=(dy)=>{
+        ctx.beginPath();ctx.moveTo(cx-w,y+dy)
+        ctx.bezierCurveTo(cx-w*.42,y-19+dy,cx+w*.22,y-11+dy,cx+w,y+dy-2)
+        ctx.bezierCurveTo(cx+w*.55,y+7+dy,cx-w*.19,y+6+dy,cx-w,y+dy);ctx.fill()
+      }
+      ctx.fillStyle='#ffcab86b';shape(4)
+      ctx.fillStyle=i%3?'#82749e7e':'#a0759b88';shape(0)
     }
   }
   for (let j=0;j<3;j++) {
-    ctx.beginPath();ctx.moveTo(0,680)
-    for(let x=0;x<=2048;x+=4){
-      const a=x/2048*PI*2
-      const hill=38*Math.sin(a*2+j*2)**4+24*Math.cos(a*5+j*2)**4
-      ctx.lineTo(x,537+j*14-hill)
+    ctx.beginPath();ctx.moveTo(0,860)
+    for(let x=0;x<=2560;x+=4){
+      const a=x/2560*PI*2
+      const hill=69*Math.sin(a*2+j*2)**6+25*Math.cos(a*5+j*2)**6+10*Math.sin(a*11+j)**2
+      ctx.lineTo(x,674+j*19-hill)
     }
-    ctx.lineTo(2048,1024);ctx.lineTo(0,1024);ctx.fillStyle=['#a48ba8','#797996','#596e84'][j];ctx.fill()
+    ctx.lineTo(2560,1280);ctx.lineTo(0,1280);ctx.fillStyle=['#a47f9a','#6e7195','#4f677e'][j];ctx.fill()
   }
   return c
 }
@@ -52,9 +66,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
   const shapes={
     box:new T.BoxGeometry(1,1,1),
     cone:new T.ConeGeometry(1,1,7),
-    trunk:new T.CylinderGeometry(.76,1,1,6),
     sphere:new T.IcosahedronGeometry(1,1),
-    rock:new T.DodecahedronGeometry(1,0),
   }
   function piece(shape,pos,scale,ink,rot=[0,0,0]) {
     const items=meshes.get(shape)||[]
@@ -67,70 +79,63 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     object.quaternion.setFromUnitVectors(v(0,1,0),axis.normalize());object.updateMatrix()
     const items=meshes.get('box')||[];items.push([object.matrix.clone(),ink]);meshes.set('box',items)
   }
-  const bridge=d=>between(d,418,719)
-  const beach=d=>between(d,720,1126)
-  const riverBridge=d=>between(d,1390,1643)
-  const paved = ['#374453','#3a4755','#3b4956','#3b4858']
-  for(let d=0;d<L;d+=2) {
-    if(between(d,TAKEOFF,LANDING))continue
-    const a=frame(d),b=frame(d+2)
-    const strip=(x,y,X,Y,ink)=>face(a.at(x,y),a.at(X,Y),b.at(X,Y),b.at(x,y),ink)
-    strip(-7.5,0,7.5,0,paved[Math.floor(d/2)%4])
-    if (!(d%8>2)) {
-      strip(-.11,.021,.11,.021,'#e9cf8a')
-      for(const s of side) strip(s*3.1,.013,s*3.19,.013,'#c7cacc')
-    }
-    for(const s of side) {
-      const gold=bridge(d), teal=riverBridge(d)
-      strip(s*6,.017,s*6.99,.017,d%4 ? '#eae0d3' : gold?'#cf7b19':teal?'#2c7f91':'#b95d4b')
-      strip(s*7,0,s*7,-.67,'#263642')
-      strip(s*7.28,.6,s*7.28,.78,gold?'#f8ae3e':teal?'#74d7df':'#bdd9d9')
-      strip(s*7.28,.78,s*7.45,.78,gold?'#ffdd82':teal?'#b4f8eb':'#e3f6ef')
-      if(d%4===0) span(a.at(s*7.35,-.08),a.at(s*7.35,.77),.19,.19,gold?'#cf7325':'#456275')
-      if(d%24===0) {
-        const hi=a.at(s*8.1,4.55)
-        span(a.at(s*8.1,-.6),hi,.16,.16,'#314f64')
-        span(hi,a.at(s*6.65,4.3),.14,.14,'#456478')
-        piece('box',a.at(s*6.65,4.29),[.66,.18,.42],'#fff1b0')
-      }
-    }
-    if(d%80===78)batch()
-  }
-  for(let row=0;row<3;row++)for(let i=-10;i<10;i++){
-    const p=(x,z)=>frame(z*.6-.9).at(x*.63,.027)
-    face(p(i,row),p(i+1,row),p(i+1,row+1),p(i,row+1),(i+row)%2?'#222a44':'#f9ead8')
-  }
-  for(const [d,x] of pads) {
-    const p=(X,z,y=.039)=>frame(d+z).at(x+X,y)
-    face(p(-1.57,-4),p(1.57,-4),p(1.57,4),p(-1.57,4),'#126d83')
-    for(let z=-3;z<3;z+=2.3) for(const s of side)
-      face(p(0,z+1.35,.055),p(s*1.32,z+.28,.055),p(s*1.32,z-.2,.055),p(0,z+.65,.055),'#9df9e3')
+  // Road V2 is supplied independently from the landmark/river composition.
+  buildDanangRoad({scene,frame,L,pads,face,batch,TAKEOFF,LANDING,texture,rnd})
+  // Physical markings stay crisp in the distance, above the fine asphalt texture.
+  for(let d=10;d<L-6;d+=8){
+    if(d+3.6>TAKEOFF-8 && d<LANDING+7)continue
+    if(pads.some(([p])=>Math.abs(gap(d+1.8-p))<5.9))continue
+    const a=frame(d),b=frame(d+3.6)
+    for(const [x,w,ink] of [[-3.05,.093,'#bdcacf'],[0,.13,'#ebc27b'],[3.05,.093,'#bdcacf']])
+      face(a.at(x-w/2,.032),a.at(x+w/2,.032),b.at(x+w/2,.032),b.at(x-w/2,.032),ink)
+    if(d%80===10)batch()
   }
   batch()
 
-  // Two banks along the Hàn River and a separate East Sea shoreline, not a reskin.
-  const bank=(a,b,z,Z,ink,y=-.82)=>face(v(a,y,z),v(b,y,z),v(b,y,Z),v(a,y,Z),ink)
-  bank(-235,17,-535,300,'#70817f')
-  bank(256,402,-530,300,'#82968b')
-  // A narrow inlet from the sea under the jump, with a visible sand lip on each side.
-  for(const [lo,hi] of [[-524,-222],[-169,277]]) {
-    bank(402,438,lo,hi,'#82968b')
-    bank(438,461,lo,hi,'#f4d4a0')
-    bank(461,469,lo,hi,'#f8e5ad',-1.19)
-    bank(469,475,lo,hi,'#b9e0cb',-1.7)
+  // Graded floodwalls, promenade and layered wet-to-dry beach profile.
+  const west=z=>15+3.1*Math.sin(z*.024)+2.5*Math.sin(z*.012+.8)
+  const east=z=>253+3.45*Math.cos(z*.021)+2.2*Math.sin(z*.013)
+  const shore=z=>472+4.8*Math.sin(z*.013+.65)+3.4*Math.sin(z*.032)
+  for(let z=-530;z<295;z+=5) {
+    const Z=z+5
+    const quad=(x,X,y,Y,ink)=>face(v(x(z),y,z),v(X(z),Y,z),v(X(Z),Y,Z),v(x(Z),y,Z),ink)
+    const off=(fn,d)=>z=>fn(z)+d
+    quad(()=>-245,off(west,-12),-.92,-.90,'#667978')
+    quad(off(west,-12),west,-.89,-.89,z%20===-10?'#c1aaa0':'#ae9a96')
+    quad(west,west,-.89,-1.98,'#796a75')
+    quad(west,off(west,1.5),-1.55,-1.71,'#a39496')
+    quad(east,off(east,14),-.85,-.89,z%20===-10?'#c4a49a':'#ac9b97')
+    quad(east,east,-1.94,-.85,'#758087')
+    quad(off(east,14),()=>400,-.90,-.92,'#718783')
+    if(z<-225||z>=-165){
+      quad(()=>400,off(shore,-34),-.92,-.96,'#889b85')
+      quad(off(shore,-34),off(shore,-17),-.96,-1.06,'#cfac89')
+      quad(off(shore,-17),off(shore,-8),-1.06,-1.25,'#f7d89f')
+      quad(off(shore,-8),off(shore,-2),-1.25,-1.67,'#ead2a9')
+      quad(off(shore,-2),shore,-1.67,-1.98,'#a3c7bc')
+    }
+    if(z%35===-5||z%35===30) {
+      for(const [x,s] of [[west(z),-1],[east(z),1]]){
+        const lower=v(x,-1.99,z)
+        for(let j=0;j<3;j++)
+          piece('box',lower.clone().add(v(s*j*.43,.27+j*.18,0)),[1.12,.28,2.3],j%2?'#b7aaa7':'#928d96')
+      }
+    }
+    if(Math.abs(z%40)===10)batch()
   }
-  for (let z=-513;z<283;z+=16) {
-    bank(6,17,z,z+16,z%32===-1?'#c2aaa5':'#b6a5a0',-.72)
-    bank(256,267,z,z+16,(z%32+32)%32<16?'#c9af9c':'#b9a9a3',-.72)
-  }
-  // Sloping banks keep areas outside the shoulders grounded through switchbacks.
+  const bridge=d=>between(d,418,719)
+  const beach=d=>between(d,720,1126)
+  const riverBridge=d=>between(d,1390,1643)
+  // Tapered paving and planted-verge geometry bridge the road to the lower grade.
   for(let d=8;d<L;d+=4){
     if(bridge(d)||riverBridge(d)||between(d,TAKEOFF-4,LANDING+5))continue
     const a=frame(d),b=frame(d+4)
     for(const s of side){
-      const edge=(r,w)=>{const p=r.at(s*w);p.y=Math.max(-.65,p.y-(w-7)*.24);return p}
-      const ink=beach(d)?(s>0?'#c69e74':'#b5a88e'):(d%20?'#819389':'#83998c')
-      face(edge(a,7.1),edge(a,14.5),edge(b,14.5),edge(b,7.1),ink)
+      const edge=(r,w)=>{const p=r.at(s*w);p.y=Math.max(-.83,p.y-(w-7)*.27);return p}
+      const strip=(w,W,ink)=>face(edge(a,w),edge(a,W),edge(b,W),edge(b,w),ink)
+      strip(7.2,10,beach(d)?'#bc9f91':d%8?'#a7989a':'#b2a09d')
+      strip(10,11.1,beach(d)?'#e8c5a0':'#748d83')
+      strip(11.1,16.4,beach(d)?'#bba889':'#71897f')
     }
   }
   batch()
@@ -150,13 +155,25 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
       #include <fog_pars_fragment>
       varying vec2 p; uniform float uTime;
       void main(){
-        float wave=sin(p.y*1.9+p.x*.22+sin(p.x*.27-uTime)*1.8+uTime*2.);
-        float glint=smoothstep(.88,.995,wave)*(.25+.75*pow(.5+.5*sin(p.x*.24-p.y*.4),4.));
-        float shore=0.79+1.15*sin(.09*p.y)+0.55*sin(.16*p.y+uTime*1.2);
-        float foam=(1.-smoothstep(.05,1.3,abs(p.x-475.-shore)))*
-          smoothstep(0.,12.,p.y+524.)*smoothstep(0.,12.,277.-p.y);
-        vec3 base=mix(vec3(.027,.22,.26),vec3(.04,.33,.36),smoothstep(461.,491.,p.x));
-        gl_FragColor=vec4(base+glint*vec3(.11,.17,.17)+foam*vec3(.48,.55,.46),1.);
+        float wind=sin(p.x*.13+uTime*.79)*1.8+sin(p.x*.39-uTime*.41);
+        float wave=sin(p.y*1.12+p.x*.17+wind+uTime*1.96);
+        float chop=sin(p.y*.61-p.x*.35+uTime*1.21);
+        float glint=smoothstep(.71,.99,wave)*(.18+.82*pow(.5+.5*chop,4.));
+        float coast=472.+4.8*sin(p.y*.013+.65)+3.4*sin(p.y*.032);
+        float band=p.x-coast;
+        float tide=.86+1.45*sin(.075*p.y+uTime*.93)+.51*sin(.22*p.y-uTime*.52);
+        float curl=sin(.34*p.y)+.38*sin(.76*p.y+.6*uTime);
+        float foam=(1.-smoothstep(.13,1.65,abs(band-tide)))*.78+
+          (1.-smoothstep(.12,1.25,abs(band-8.-tide*1.8-curl)))*.27;
+        foam*=smoothstep(1.,14.,p.y+524.)*smoothstep(1.,16.,295.-p.y);
+        float ocean=smoothstep(-7.,35.,band);
+        float nearBeach=pow(clamp(1.-abs(band)/30.,0.,1.),2.)*step(-7.,band);
+        vec3 base=mix(vec3(.015,.091,.145),vec3(.019,.20,.29),ocean);
+        base+=vec3(.015,.16,.14)*nearBeach;
+        float warm=exp(-abs(p.x-(127.+.094*p.y+2.*wind))*.049);
+        warm*=.19+.81*pow(.5+.5*sin(1.02*p.y+uTime*1.17+.5*chop),8.);
+        gl_FragColor=vec4(base+glint*vec3(.068,.123,.153)+
+          warm*vec3(.35,.13,.072)+foam*vec3(.48,.70,.62),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -173,122 +190,179 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
       }
       span(a.at(-7.15,-.96),a.at(7.15,-.96),.8,.69,tint)
     }
-  // Gold, low-poly dragon. The first crest is attached to the event mouth at d=449.
-  const gold='#f5af35',light='#ffe18a',shadow='#b86a25'
+  // Cầu Rồng: silhouette-first ochre ribs, woven scales, a readable head and warm light.
+  const gold='#dfa039',light='#ffe3a3',shadow='#8f4b33', ember='#ffbf64'
   const dragon=(d)=>{
-    const u=(d-449)/222
-    return frame(d).at(-9.25,2.3+4.45*Math.sin(u*PI*3.2+.68)**2)
+    const u=(d-449)/236
+    const phase=u*PI*4+.48
+    return frame(d).at(-9.85-.92*Math.sin(u*7),2.25+5.6*Math.sin(phase)**2)
   }
-  for(let d=450;d<671;d+=3) {
-    const u=dragon(d), w=dragon(d+3)
-    span(u,w,1.7,1.57,gold)
-    piece('sphere',u,[1.13,1.11,1.32],d%2?gold:light)
-    piece('cone',u.clone().add(v(0,1.05,0)),[.54,1.38,.64],d%2?light:shadow,[.29,0,-.42])
-    if(d%21===9)span(frame(d).at(-8.8,-.55),u,.33,.47,shadow)
+  function rib(a,b,w,h,tint) { span(a,b,w,h,tint) }
+  for(let d=450;d<673;d+=2) {
+    const u=dragon(d), w=dragon(d+2), a=frame(d)
+    const k=1.07-.47*(d-450)/223
+    span(u,w,1.95*k,2.05*k,shadow)
+    span(u.clone().add(v(0,.82*k,0)),w.clone().add(v(0,.82*k,0)),1.80*k,.34,light)
+    for(const s of side){
+      const flap=(p,off,Y)=>p.clone().addScaledVector(a.r,s*off*k).add(v(0,Y*k,0))
+      const x=flap(u,1.11,-.38), x2=flap(w,.86,-.61)
+      const y=flap(u,.94,.66), y2=flap(w,1.28,.11)
+      face(x,x2,y2,y,d%6===0?'#bd7035':gold)
+      face(x,y,y2,flap(u,1.33,.06),d%6===0?'#ffd284':'#f0b44f')
+    }
+    if(d%4===2) {
+      const p=u.clone().add(v(0,.94*k,0)), q=w.clone().add(v(0,.94*k,0))
+      piece('cone',p.clone().lerp(q,.34).add(v(0,.63*k,0)),[.49*k,1.35*k,.47*k],d%8===2?light:ember,[0,0,-.54])
+      const road=a.at(-8.15,0.15)
+      if(d%16===2){
+        span(road,u,.28,.32,shadow)
+        span(road.clone().addScaledVector(a.dir,2.1),u,.16,.19,gold)
+        piece('sphere',p.clone().addScaledVector(a.r,.38),[.26,.20,.25],'#fff0b2')
+      }
+    }
   }
   const head=frame(449)
-  const jaw=head.at(-8,6.5)
+  const hj=(x,y,z=0)=>head.at(x,y,z)
   const yaw=Math.atan2(head.r.x,head.r.z)
-  piece('sphere',head.at(-9.63,7.05),[1.83,1.6,1.3],gold,[0,yaw,0])
-  piece('box',head.at(-7.97,7.14),[1.7,.76,2.42],gold,[0,yaw,0])
-  piece('box',head.at(-7.94,5.96),[1.59,.43,2.16],shadow,[0,yaw,0])
-  span(dragon(451),head.at(-10.05,6.58),1.68,1.68,gold)
+  piece('sphere',hj(-11.06,7.3),[2.10,1.64,1.56],gold,[0,yaw,0])
+  piece('sphere',hj(-9.1,7.04),[1.67,.79,1.22],'#f1b458',[0,yaw,0])
+  piece('sphere',hj(-9.28,5.82),[1.55,.38,1.02],shadow,[0,yaw,0])
+  piece('sphere',hj(-8.1,6.45),[.61,.45,.73],'#54273a',[0,yaw,0])
+  span(dragon(452),hj(-11.25,6.87),1.84,1.58,gold)
   for(const s of side){
-    piece('sphere',head.at(-8.66,7.55,s*1.03),[.32,.33,.28],'#fff0aa')
-    piece('sphere',head.at(-8.55,7.56,s*1.26),[.13,.17,.13],'#332437')
-    span(head.at(-9.75,8.07,s*.69),head.at(-11.73,9.13,s*1.27),.2,.23,light)
-    piece('cone',jaw.clone().add(head.dir.clone().multiplyScalar(s*.53)),[.15,.53,.15],'#fff0ca',[0,0,PI])
-  }
-  for(let d=672;d<697;d+=4){
-    const a=frame(d);piece('cone',a.at(-9.1,2.55+(d-672)*.09),[.64-(d-672)*.019,1.35,.59],gold,[.75,0,.26])
-  }
-
-  // Bạch Đằng façades in alternating heights, glass towers and lit shophouse awnings.
-  const windows=['#ffd994','#a7dcdf','#729fb6','#ffe8be']
-  const facades=['#536e89','#425e7c','#8099ad','#c6b3a5','#bb9b96','#6e7089']
-  for(let i=0;i<69;i++){
-    const z=-450+i*10.5, x=(i%3===0?-132:-81)-rnd()*42
-    const h=5+rnd()*(i%8===0?27:15), w=8+rnd()*8, dz=7+rnd()*5
-    piece('box',v(x,h*.5-.8,z),[w,h,dz],facades[i%facades.length])
-    piece('box',v(x,h-.7,z),[w+1,.67,dz+1],i%5===0?'#d0dad4':'#3d596e')
-    for(let floor=2.6;floor<h-1;floor+=2.25) for(let j=-1;j<=1;j++)
-      if(rnd()>.24)piece('box',v(x+w*.501,floor,z+j*2.4),[.10,.98,1.38],windows[(i+j+4)%4])
-  }
-  for(let z=-130;z<106;z+=20) {
-    const a = frame(20+(-z+106)*.32)
-    const p = a.at(11,-.25)
-    piece('box',p.clone().add(v(0,1.15,0)),[4.2,2.1,4.4],'#dcc4a5')
-    piece('box',p.clone().add(v(.38,2.3,0)),[5.55,.25,4.8],z%3?'#ce6057':'#309894',[0,.15,-.12])
-  }
-  function palm(p,h,seed){
-    const crown=p.clone().add(v(Math.sin(seed*.42)*1.05,h,.55))
-    span(p,crown,.23,.27,'#7b6558')
-    for(let i=0;i<7;i++){
-      const a=i/7*PI*2+seed
-      const end=crown.clone().add(v(Math.sin(a)*h*.42,-h*.15,Math.cos(a)*h*.42))
-      const up=crown.clone().lerp(end,.5).add(v(0,h*.12,0))
-      span(crown,up,.34,.25,'#376c61')
-      span(up,end,.28,.15,i%2?'#6c9f70':'#4b8869')
+    piece('sphere',hj(-9.58,7.58,s*1.15),[.57,.55,.44],light)
+    piece('sphere',hj(-9.39,7.56,s*1.42),[.25,.29,.22],'#23223e')
+    piece('sphere',hj(-9.27,7.65,s*1.54),[.085,.085,.077],'#fff7d6')
+    piece('sphere',hj(-8.12,7.16,s*.57),[.17,.12,.14],shadow)
+    const brow=[hj(-8.9,7.87,s*1.20),hj(-10.13,8.34,s*1.30),hj(-11.16,8.16,s*1.42)]
+    for(let i=0;i<brow.length-1;i++)rib(brow[i],brow[i+1],.33,.27,ember)
+    const antler=[hj(-11.0,8.16,s*.82),hj(-11.87,9.54,s*1.25),hj(-13.25,9.71,s*1.63),hj(-13.72,10.45,s*1.69)]
+    for(let i=0;i<antler.length-1;i++)rib(antler[i],antler[i+1],.31-.066*i,.26-.05*i,light)
+    rib(antler[1],hj(-11.74,10.51,s*1.55),.14,.16,light)
+    for(let i=0;i<4;i++){
+      const q=hj(-10.2-i*.47,7.95-i*.21,s*(1.47+i*.06))
+      const r=hj(-11.2-i*.61,7.77-i*.33,s*(2.04+i*.14))
+      const t=hj(-10.48-i*.57,6.89-i*.24,s*(1.36+i*.03))
+      face(q,r,t,t,i%2?'#b45d36':'#f0a94e')
     }
+    const whisker=[hj(-8.4,6.88,s*.68),hj(-8.82,7.10,s*1.68),hj(-10.28,7.41,s*2.62),hj(-11.58,8.08,s*2.81)]
+    for(let i=0;i<whisker.length-1;i++)rib(whisker[i],whisker[i+1],.10,.095,light)
+    for(let i=0;i<3;i++)piece('cone',hj(-8.23-i*.41,6.32,s*(.61+i*.07)),[.113,.44-i*.053,.13],'#fff1c7',[0,0,PI])
   }
-  for(let d=724;d<1172;d+=13){
-    if(between(d,TAKEOFF-5,LANDING+5))continue
-    const a=frame(d)
-    palm(a.at(d%3?11.9:-12.5,-1.88),3.1+rnd()*2.4,d)
-    if(d%4===0){
-      const p=a.at(15,-.54)
-      piece('trunk',p.clone().add(v(0,.8,0)),[.11,1.6,.11],'#be9981')
-      piece('cone',p.clone().add(v(0,1.65,0)),[1.35,.67,1.35],d%5?'#ea7c71':'#f9df97')
-    }
+  const tail0=dragon(673)
+  for(let d=673;d<702;d+=2){
+    const t=(d-673)/29, a=frame(d)
+    const p=a.at(-9.9-3.4*t,tail0.y-a.p.y+4.6*t*t)
+    const u=frame(d+2).at(-9.9-3.4*(t+2/29),tail0.y-frame(d+2).p.y+4.6*(t+2/29)**2)
+    span(p,u,.95*(1-t),.90*(1-t),gold)
+    const fin=p.clone().add(v(0,(.45+1.6*t)*(1-t*.61),0))
+    face(p,fin,u,u,t>.65?'#ffd681':'#ba6b31')
   }
-  for(let i=0;i<32;i++){
-    const x=291+rnd()*117,z=-482-rnd()*80,h=9+rnd()*35,r=9+rnd()*30
-    piece('rock',v(x,h*.34,z),[r,h*.73,r*.87],['#496c6b','#5b8078','#576c75','#729082'][i%4],[.35,rnd()*PI,.12])
-  }
-  for(let d=1150;d<1350;d+=9){
-    const p=frame(d).at(-10.7-rnd()*11,-1.8)
-    piece('rock',p,[4+rnd()*6,1.7+rnd()*6,3+rnd()*5],d%3?'#50756f':'#719183',[.25,rnd()*PI,.15])
-  }
-  // Lit skyline walkway, river barges and the sail-like spans of the return crossing.
+  batch()
+  buildDanangLandscape({scene,frame,gap,L,TAKEOFF,LANDING,texture,rnd})
+  // Return crossing: layered stay cables and warm lantern-lit riverfront.
   for(let i=0;i<21;i++){
-    const z=-326+i*24
-    piece('box',v(9,1.42,z),[.20,4.5,.22],'#2d5964')
-    piece('sphere',v(9,3.63,z),[.37,.37,.37],'#ffde88')
-    if(i%4===2){
-      const x=42+i*7
-      piece('box',v(x,-1.66,z),[3.9,1.25,12.7],'#815d66',[0,.31,0])
-      piece('box',v(x,.04,z),[2.8,1.42,5.2],'#fff0c1',[0,.31,0])
+    const z=-326+i*24, x=west(z)-3.45
+    span(v(x,-.88,z),v(x,3.56,z),.15,.15,'#32515e')
+    piece('box',v(x,3.42,z),[.42,.63,.42],'#c18860')
+    piece('sphere',v(x,3.63,z),[.31,.34,.31],'#ffdc9c')
+  }
+  const boatPal=[['#514a65','#f4cd90'],['#2f666e','#ecab84'],['#764c60','#f4d9ad']]
+  for(const [i,[x,z,rot,size]] of [[53,-293,.31,1],[218,-316,-.27,1.4],[101,-241,1.12,1.6],
+    [189,-95,-.38,.9],[70,16,.34,1.62],[172,117,-.40,1.15],[27,119,.12,.78]].entries()){
+    const [hull,roof]=boatPal[i%3]
+    const at=(X,y,Z)=>v(x+(X*Math.cos(rot)+Z*Math.sin(rot))*size,y,z+(-X*Math.sin(rot)+Z*Math.cos(rot))*size)
+    piece('sphere',at(0,-1.81,0),[2.01*size,.64,5.65*size],hull,[0,rot,0])
+    piece('box',at(0,-1.24,0),[3.02*size,.25,6.9*size],roof,[0,rot,0])
+    for(const s of side) {
+      span(at(s*1.28,-.5,-3),at(s*1.28,-.5,3),.097,.12,'#ffe6a3')
+      for(let q=-3;q<3.5;q+=1.5) span(at(s*1.28,-1.15,q),at(s*1.28,-.5,q),.085,.086,'#f5c88e')
+    }
+    if(i%2===0){
+      piece('box',at(0,-.12,.7),[1.7*size,1.3,3.0*size],'#607986',[0,rot,0])
+      piece('box',at(0,.57,.7),[2.08*size,.23,3.65*size],roof,[0,rot,0])
+    } else {
+      const mast=at(0,3.15,0), top=at(0,2.87,.32), aft=at(0,-.44,2.99), low=at(0,-.44,.14)
+      span(at(0,-1.15,0),mast,.10,.10,'#bda49b')
+      face(top,aft,low,low,paletteSails(i))
     }
   }
-  for(const d of [1438,1516,1596]){
+  function paletteSails(i){return i%3===1?'#e79380':'#edc982'}
+  for(const d of [1457,1544]){
     const a=frame(d)
-    const top=a.at(9.2,13.1)
-    span(a.at(10.65,-2.8),top,.63,.67,'#86becb')
-    for(let z=-20;z<=20;z+=8) span(top,frame(d+z).at(7.4,.7),.105,.105,'#acd9d8')
+    const low=a.at(11.45,-1.8,-6), mid=a.at(11.11,6.2,-2), top=a.at(9.73,16.7,6)
+    span(low,mid,1.22,1.72,'#4cacbf')
+    span(mid,top,.79,1.36,'#80c9d8')
+    span(low.clone().addScaledVector(a.r,.60),top.clone().addScaledVector(a.r,.37),.19,.22,'#b9ebed')
+    for(let i=1;i<=7;i++) {
+      const from=top.clone().lerp(mid,.069*i), to=frame(d+i*5.1).at(7.61,.50)
+      span(from,to,.105,.105,i%2?'#a2d4dc':'#e0eddc')
+    }
+    for(let i=1;i<=4;i++)span(top.clone().lerp(mid,.08*i),frame(d-i*6).at(7.65,.57),.095,.095,'#7fb6c3')
+    for(let level=0;level<4;level++)
+      piece('box',low.clone().lerp(mid,.08*level),[2.86-level*.31,.42,3.22-level*.3],'#508097')
   }
-  for(let d=1410;d<1589;d+=8){
-    const a=frame(d), b=frame(d+8)
-    const p=a.at(-8.55,3.6), q=b.at(-8.55,3.6)
-    span(p,q,.035,.035,'#4c6172')
-    piece('sphere',p,[.32,.39,.32],['#ffb55e','#e77a87','#ffdd99'][(d>>3)%3])
-    if(d%24===18)span(a.at(-8.55,-1),p,.12,.16,'#365267')
+  for(const s of side)for(let d=1406;d<1618;d+=5.5){
+    const a=frame(d), b=frame(d+5.5)
+    const p=a.at(s*8.25,3.18+Math.sin(d*.57)*.16), q=b.at(s*8.25,3.18+Math.sin((d+5.5)*.57)*.16)
+    span(p,q,.045,.045,'#9f7680')
+    const j=Math.floor(d/5.5)%3
+    const loc=p.clone().add(v(0,-.31,0))
+    piece('sphere',loc,[.24,.32,.24],['#ffc86a','#ea8e8f','#ffdda0'][j])
+    piece('box',loc.clone().add(v(0,.23,0)),[.24,.054,.24],'#a27365')
+    if(Math.floor(d/5.5)%3===1)span(a.at(s*8.25,-.9),p,.133,.154,'#436c7d')
   }
+  // Broad water stairs and mooring piles at the old city waterfront.
+  for(const z of [-155,-83,23,96,132]){
+    for(let i=0;i<5;i++){
+      const x=west(z)+.25+i*.58
+      piece('box',v(x,-1.12-i*.13,z),[1.12-.12*i,.35,10.6-i*.81],i%2?'#a8a099':'#baa7a0')
+    }
+    for(const side of [-1,1]){
+      span(v(west(z)+2.63,-1.97,z+side*4.9),v(west(z)+2.63,-.23,z+side*4.9),.20,.22,'#806a6d')
+    }
+  }
+  batch()
+  // Layered race-entry gantry; supports stay outside the collision envelope.
+  const arch=frame(22), skyBlue='#416c8d'
+  for(const s of side){
+    const p=arch.at(s*7.58,-.48), q=arch.at(s*7.58,6.85)
+    span(p,q,.84,1.20,'#526781')
+    span(arch.at(s*7.24,-.30,-.64),arch.at(s*7.24,6.68,-.64),.23,.24,'#98d8d1')
+    for(let i=0;i<4;i++)
+      piece('box',arch.at(s*7.59,.04+i*.31),[1.62-.19*i,.29,1.53-.12*i],i%2?skyBlue:'#9fbdbd')
+    const a=arch.at(s*7.60,6.94), b=arch.at(s*4.20,7.45)
+    span(a,b,.30,.74,'#f7c77c')
+    span(a,arch.at(s*6.96,8.21),.22,.36,skyBlue)
+  }
+  span(arch.at(-7.48,5.30),arch.at(7.48,5.30),.32,.51,'#314862')
+  span(arch.at(-7.3,6.94),arch.at(7.3,6.94),.28,.61,'#ffe3a2')
+  for(let i=-6;i<=6;i++)piece('box',arch.at(i,5.07,-.45),[.30,.17,.30],i%2?'#ed8f81':'#86ded3')
   for(const [shape,items] of meshes){
     const mesh=new T.InstancedMesh(shapes[shape],new T.MeshLambertMaterial({color:0xffffff}),items.length)
     items.forEach(([matrix,ink],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.set(ink))})
     mesh.computeBoundingSphere();scene.add(mesh)
   }
   // Keep an authored contrast even though the original game has no scene lamps.
-  scene.add(new T.HemisphereLight(0xffeadb,0x78a8d5,2.0))
-  const sun=new T.DirectionalLight(0xffdca9,1.6);sun.position.set(-76,130,65);scene.add(sun)
+  scene.add(new T.HemisphereLight(0xe7ebff,0x8ba4c4,1.46))
+  const sun=new T.DirectionalLight(0xffcf9a,1.76);sun.position.set(-76,130,65);scene.add(sun)
 
   function sign(d,x,y,w,h,label,sub,tone,both=false){
     const map=texture(832,236,(c,W,H)=>{
-      c.fillStyle='#172a43';c.fillRect(0,0,W,H)
-      c.fillStyle=tone;c.fillRect(0,0,19,H);c.fillRect(19,0,W-19,7);c.fillRect(19,H-7,W-19,7)
-      c.font='900 69px "Be Vietnam Pro", sans-serif';c.textAlign='center'
-      c.fillStyle='#fff5df';c.fillText(label,W/2+4,104,W*.9)
-      c.fillStyle=tone;c.font='700 35px "Be Vietnam Pro", sans-serif';c.fillText(sub,W/2+4,168,W*.9)
+      const ground=c.createLinearGradient(0,0,W,H)
+      ground.addColorStop(0,'#142642'); ground.addColorStop(1,'#224361')
+      c.fillStyle=ground;c.fillRect(0,0,W,H)
+      c.strokeStyle=tone;c.lineWidth=7;c.strokeRect(15,13,W-30,H-26)
+      for(const x of [31,W-98]){
+        for(let i=0;i<4;i++){
+          c.fillStyle=i%2?'#436178':tone
+          c.fillRect(x+i*17,34,11,12)
+          c.fillRect(x+i*17,H-45,11,12)
+        }
+      }
+      c.font='800 83px "Be Vietnam Pro", sans-serif';c.textAlign='center'
+      c.fillStyle='#fff5df';c.fillText(label,W/2,109,W*.87)
+      c.fillStyle=tone;c.font='800 41px "Be Vietnam Pro", sans-serif';c.fillText(sub,W/2,174,W*.87)
     })
     map.colorSpace=T.SRGBColorSpace
     const mat=new T.MeshBasicMaterial({map})
@@ -297,9 +371,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
     const panel=new T.Mesh(form,mat);panel.position.copy(a.at(x,y));panel.quaternion.copy(a.q);scene.add(panel)
     if(both){const back=panel.clone();back.rotateY(PI);back.position.addScaledVector(a.dir,.035);scene.add(back)}
   }
-  const a=frame(22)
-  for(const s of side) scene.add(new T.Mesh(new T.BoxGeometry(.5,5.35,.55),new T.MeshBasicMaterial({color:0xbeced1})).translateX(a.at(7.18*s).x).translateY(a.p.y+2.675).translateZ(a.at(7.18*s).z))
-  sign(22,0,5.65,13,3.2,'ĐÀ NẴNG','SÔNG HÀN  /  VIỆT NAM','#f6c977',true)
+  sign(22,0,6.14,13.35,1.90,'ĐÀ NẴNG','SÔNG HÀN  /  VIỆT NAM','#f6c977',true)
   sign(412,9.25,2.75,5.65,1.67,'CẦU RỒNG','ĐỔI LÀN KHI CÓ TÍN HIỆU','#ffd27b')
   sign(745,-9.5,2.4,5.35,1.54,'MỸ KHÊ','ĐƯỜNG VEN BIỂN','#8feadd')
   sign(1175,9,2.65,5.63,1.7,'SƠN TRÀ','KHÚC CUA VEN NÚI','#c2e9ad')

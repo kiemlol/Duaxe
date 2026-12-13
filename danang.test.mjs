@@ -39,7 +39,9 @@ test('map constructs landmark geometry, river material, signs and stable animati
     batch:()=>batches++, TAKEOFF:c.jump,LANDING:c.jump+48,
     texture:()=>new Texture(),rnd:()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32}})
   assert.ok(faces>3500 && batches>18)
-  assert.ok(scene.children.some(x=>x.isInstancedMesh && x.count>500))
+  const instances = scene.children.filter(x=>x.isInstancedMesh).reduce((n,x)=>n+x.count,0)
+  assert.ok(instances > 350 && instances < 3000)
+  assert.ok(scene.children.some(x=>x.name.includes('Asphalt')))
   assert.ok(scene.children.filter(x=>x.isMesh && x.material.map).length>=6)
   track(0,3)
   const river=scene.children.find(x=>x.material?.isShaderMaterial)

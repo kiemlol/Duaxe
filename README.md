@@ -148,10 +148,11 @@ Dùng Node.js 22.12 trở lên và npm. Chạy `npm ci`, sau đó `npm run dev`.
 Đường đua và cơ chế được phát triển dựa trên các cảnh nhìn thấy trong video tham khảo. Các đoạn ngoài khung hình, cách tính điểm tăng tốc, hiệu ứng vật phẩm và AI là thiết kế riêng.
 
 
-## Bản thử Đà Nẵng · Sông Hàn
+## Bản thử Đà Nẵng · Sông Hàn V2
 
 Nhánh thử nghiệm bổ sung đường đua arcade 1.800 m, ba vòng, với cổng xuất phát Đà Nẵng, Cầu Rồng, phố ven sông, đường biển Mỹ Khê và khúc cua lấy cảm hứng từ Sơn Trà. Đây là một đường đua hư cấu, không phải bản đồ giao thông. Bốn đường đua trước vẫn có thể chọn từ màn hình chính. Bản HTML offline đã phát hành ở thư mục gốc không ghi đè; để tạo bản offline mới dùng lệnh dưới đây.
 
+- V2 thiết kế lại mặt đường theo phân khu, dựng lại Cầu Rồng và bờ sông, mở rộng cảnh phố và bờ biển. Giữ nguyên quỹ đạo 1.800 m, các vị trí vật phẩm, luật va chạm và sự kiện của bản thử đầu.
 - Chạy thử: `npm ci`, `npm run dev`, mở `/?map=danang`.
 - Kiểm tra: `node --test *.test.mjs`; tạo bản static: `npm run build`.
 - Xuất bản offline mới (tùy chọn): `npm run offline`.
