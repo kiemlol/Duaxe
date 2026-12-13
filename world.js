@@ -9,9 +9,9 @@ const basic = new T.MeshBasicMaterial({
 })
 
 import { courses } from './courses.js'
-import { buildIslands, islandSky } from './islands.js'
+import { buildIslands } from './islands.js'
 import { buildEgypt } from './egypt.js'
-import { buildDanang, danangSky, danangHeight } from './danang.js'
+import { buildDanang, danangHeight } from './danang.js'
 import { getDanangBlender } from './danang-assets-v3.js'
 import { hasDanangV4Boats, hasDanangV4Trees } from './danang-coast-v4.js'
 import { createDanangEvents } from './danang-events.js'
@@ -1160,7 +1160,7 @@ async function createCourse(courseId, background) {
   }
   instances()
   await rest()
-  const sky = createSky(egypt, danang ? danangSky() : island ? islandSky(dino) : null)
+  const sky = createSky(courseId)
   scene.add(sky)
   const circuit = Array.from({ length: L / 5 + 1 }, (_, i) => frame(i * 5).p)
   return {

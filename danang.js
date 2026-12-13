@@ -14,51 +14,6 @@ export function danangHeight(d) {
     hump(d, 965, 1205, 2.8) + hump(d, 1375, 1667, 4.8)
 }
 
-export function danangSky() {
-  const c = document.createElement('canvas')
-  c.width = 2560; c.height = 1280
-  const ctx = c.getContext('2d')
-  const sky = ctx.createLinearGradient(0, 0, 0, 730)
-  ;['#151e48','#254876','#6d6795','#d68c98','#ffbc91','#ffe1aa'].forEach((color,i) =>
-    sky.addColorStop([0,.37,.57,.70,.83,1][i],color))
-  ctx.fillStyle=sky;ctx.fillRect(0,0,c.width,c.height)
-  for (let i=0;i<160;i++) {
-    const x=(i*727.33)%2560,y=(i*67.28)%424
-    ctx.fillStyle=i%8?'#dce8ff4d':'#fff1d3b0'
-    const r=i%5===0?1.45:.68
-    ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill()
-  }
-  for (const x of [-1709,851,3411]) {
-    const glow=ctx.createRadialGradient(x,604,26,x,604,263)
-    glow.addColorStop(0,'#ffe6aea0');glow.addColorStop(.48,'#ffb49638');glow.addColorStop(1,'#ff9c7f00')
-    ctx.fillStyle=glow;ctx.fillRect(x-263,341,526,526)
-    ctx.fillStyle='#fff0bc';ctx.beginPath();ctx.arc(x,603,43,0,PI*2);ctx.fill()
-  }
-  // Hand-drawn tapered clouds with soft light on their lower edges.
-  for (let i=0;i<31;i++) {
-    const x=i*179.6%2560,y=441+(i*73%144),w=45+17*(i%9)
-    for(const cx of [x-2560,x,x+2560]){
-      const shape=(dy)=>{
-        ctx.beginPath();ctx.moveTo(cx-w,y+dy)
-        ctx.bezierCurveTo(cx-w*.42,y-19+dy,cx+w*.22,y-11+dy,cx+w,y+dy-2)
-        ctx.bezierCurveTo(cx+w*.55,y+7+dy,cx-w*.19,y+6+dy,cx-w,y+dy);ctx.fill()
-      }
-      ctx.fillStyle='#ffcab86b';shape(4)
-      ctx.fillStyle=i%3?'#82749e7e':'#a0759b88';shape(0)
-    }
-  }
-  for (let j=0;j<3;j++) {
-    ctx.beginPath();ctx.moveTo(0,860)
-    for(let x=0;x<=2560;x+=4){
-      const a=x/2560*PI*2
-      const hill=69*Math.sin(a*2+j*2)**6+25*Math.cos(a*5+j*2)**6+10*Math.sin(a*11+j)**2
-      ctx.lineTo(x,674+j*19-hill)
-    }
-    ctx.lineTo(2560,1280);ctx.lineTo(0,1280);ctx.fillStyle=['#a47f9a','#6e7195','#4f677e'][j];ctx.fill()
-  }
-  return c
-}
-
 export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,texture,rnd,blender=null}) {
   const v=(x,y,z)=>new T.Vector3(x,y,z)
   const side=[-1,1]

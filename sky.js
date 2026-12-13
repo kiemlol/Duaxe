@@ -1,4 +1,7 @@
 import { desert } from './desert.js'
+import { paintPirate } from './landscape-pirate.js'
+import { paintDino } from './landscape-dino.js'
+import { paintDanang } from './landscape-danang.js'
 import * as T from 'three'
 
 // One full turn spans 2π radians. The illustration uses milliradians,
@@ -6,7 +9,7 @@ import * as T from 'three'
 const turn = Math.PI * 2000
 const half = turn / 2
 
-function panorama(width) {
+function panorama(width, paint) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = width / 2
@@ -52,6 +55,11 @@ function panorama(width) {
     c.closePath()
     fill(color, ink, line)
   }
+  paint({ c, turn, half, rand, wrap, gradient, fill, polygon })
+  return canvas
+}
+
+function paintFuji({ c, rand, wrap, gradient, fill, polygon }) {
   c.fillStyle = gradient(-960, 152, [
     [0, '#123356'],
     [0.32, '#175983'],
@@ -276,16 +284,21 @@ function panorama(width) {
       })
     }
   }
-  return canvas
 }
 
-export function createSky(egypt = false, custom) {
-  const size =
-    Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio, 1.5) <= 1360
-      ? 2560
-      : 4096
+const landscapes = { pirate: paintPirate, dino: paintDino, danang: paintDanang }
+
+// The course cache retains one painted dome per visited track. Use the original
+// 2560 px budget on phones, including wide notched screens at high DPR. Larger
+// desktops get a little extra definition without keeping three more 4K maps.
+export function createSky(courseId = 'japan') {
+  const paint = landscapes[courseId]
+  const width = Math.max(innerWidth, innerHeight)
+  const size = paint
+    ? width > 1360 ? 3072 : 2560
+    : width * Math.min(devicePixelRatio, 1.5) <= 1360 ? 2560 : 4096
   const map = new T.CanvasTexture(
-    custom || (egypt ? desert(size) : panorama(size)),
+    courseId === 'egypt' ? desert(size) : panorama(size, paint || paintFuji),
   )
   map.colorSpace = T.SRGBColorSpace
   map.wrapS = T.RepeatWrapping
