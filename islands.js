@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { createEncounters } from './guardians.js'
-import { kraken, dinosaur, obstacles } from './wildlife.js'
+import { kraken, dinosaur, dinosaurPreview, obstacles } from './wildlife.js'
 const { cos, sin, PI } = Math
 export function islandSky(dino) {
   const canvas = document.createElement('canvas')
@@ -81,10 +81,10 @@ export function islandSky(dino) {
   return canvas
 }
 // World-space moving highlights for ocean swells or molten crust.
-function surface({ scene, dino }) {
+function surface({ scene, dino, dinoModels }) {
   const material = new T.ShaderMaterial({
     uniforms: { time: { value: 0 } },
-    defines: dino ? { LAVA: 1 } : {},
+    defines: dino ? dinoModels?.size ? { LAVA: 1, VOLCANIC_V2: 1 } : { LAVA: 1 } : {},
     vertexShader: `varying vec3 p;
    void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `varying vec3 p;uniform float time;
@@ -94,11 +94,24 @@ function surface({ scene, dino }) {
      float waves=sin(u.y*1.69+2.*sin(u.x*.39+t*.54)+t)+sin(u.x*.37+u.y*1.15-t)+sin(u.y*3.2+t);
      float d=length(cameraPosition-p);
      #ifdef LAVA
+     #ifdef VOLCANIC_V2
+     vec2 p0=mat2(.66,.75,-.75,.66)*u;
+     float pulse=.5+.5*sin(t*.52+p0.x*.08+p0.y*.042);
+     vec2 fissure=p0*.28 + vec2(.32*sin(p0.y*.39-t*.24),.29*cos(p0.x*.33+t*.31));
+     float n0=sin(fissure.x)*sin(fissure.y)+.29*sin(fissure.x*1.82+fissure.y*.75);
+     float rock=smoothstep(.09,.55,abs(n0));
+     float fine=.5+.5*sin(dot(u,vec2(.79,1.14))+1.3*sin(u.x*1.3)+t*.23);
+     vec3 molten=mix(vec3(.78,.058,.007),vec3(1.,.46,.054),pulse*.73+fine*.16);
+     molten+=.22*vec3(1.,.52,.19)*(1.-smoothstep(.02,.12,abs(n0)));
+     vec3 col=mix(molten,mix(vec3(.044,.020,.030),vec3(.20,.047,.031),fine*.48+pulse*.35),rock);
+     vec3 haze=vec3(.84,.172,.069);
+     #else
      float n=sin(u.x*.63+sin(.46*u.y+t*.48))+cos(u.y*.62+t*.44)+waves*.2;
      vec3 col=mix(vec3(.79,.029,.008),vec3(1.,.37,.017),smoothstep(-.56,.6,n));
      if(abs(n)<.19)col=vec3(1.,.77,.15);
      if(n<-.97)col=vec3(.18,.019,.038);
      vec3 haze=vec3(1.,.29,.13);
+     #endif
      #else
      vec3 col=mix(vec3(.005,.29,.63),vec3(.015,.84,.76),smoothstep(-1.,1.,sin(u.x*.085+t*.37)+cos(u.y*.1-t*.34)));
      if(waves>1.95)col=vec3(.77,1.,.97);
@@ -130,10 +143,11 @@ function bridge(env, sites) {
     rnd,
     scene,
   } = env
-  const shade = dino ? '#50273a' : '#522738',
-    trim = dino ? '#ff7520' : '#ffbf45'
+  const newArt=!!env.dinoModels?.size
+  const shade = dino ? newArt ? '#3c3043' : '#50273a' : '#522738',
+    trim = dino ? newArt ? '#f89941' : '#ff7520' : '#ffbf45'
   const wood = dino
-    ? ['#af5739', '#b65c3c', '#a85136', '#ae543a']
+    ? newArt ? ['#63505a','#64525b','#62515a','#66535e'] : ['#af5739','#b65c3c','#a85136','#ae543a']
     : ['#b86536', '#d78948', '#c67840', '#cd8049']
   for (let d = 0; d < L; d += 2) {
     if (d >= TAKEOFF && d < LANDING) continue
@@ -183,7 +197,15 @@ function bridge(env, sites) {
           )
         }
       } else {
-        for (const x of [-4.9, 4.9]) strip(x, 0.009, x + 0.38, 0.009, '#924536')
+        for (const x of [-4.9, 4.9])
+          strip(x,0.009,x+.38,0.009,newArt?'#805e55':'#924536')
+        if(newArt){
+          for(const side of [-1,1]){
+            strip(side*5.52,.013,side*6.09,.013,d%8===0?'#967265':'#795e58')
+            strip(side*5.61,.016,side*5.65,.016,'#514250')
+          }
+          if(d%12===0 && d>5)strip(-.048,.013,.048,.013,'#b39277')
+        }
         if (d % 4 === 0)
           for (let k = 0; k < 4; k++) {
             const x = rnd() * 12 - 6,
@@ -193,7 +215,7 @@ function bridge(env, sites) {
               a.at(x + 0.42, 0.012, y + 0.04),
               a.at(x + 0.3, 0.012, y + 0.19),
               a.at(x - 0.11, 0.012, y + 0.11),
-              '#cc7851',
+              newArt ? '#80717a' : '#cc7851',
             )
           }
       }
@@ -269,7 +291,7 @@ function bridge(env, sites) {
   batch()
 }
 function landscape(env) {
-  const { put, frame, scene, L, dino, rnd, texture, TAKEOFF, LANDING } = env
+  const { put, frame, scene, L, dino, rnd, texture, dinoModels } = env
   const peaks = []
   const centerline = Array.from({ length: L / 8 }, (_, i) => frame(i * 8).p)
   const clear = (p, r) =>
@@ -336,8 +358,10 @@ function landscape(env) {
     ]) {
       const a = frame(d)
       if (!clear(a.at(x), 38)) continue
-      const peak = placement('Volcano', d, x, -5, 1.13)
-      peaks.push(peak.position.clone().add(new T.Vector3(0, 40, 0)))
+      const newVolcano=dinoModels?.has('Volcano')
+      const scale=newVolcano ? 1.02 + (1+sin(d*.72))*.053 : 1.13
+      const peak=placement('Volcano',d,x,-5,scale,newVolcano ? .58*cos(d*.217) : 0)
+      peaks.push(peak.position.clone().add(new T.Vector3(0,newVolcano ? 35.4*scale : 40,0)))
     }
   } else {
     for (let d of [17, 166, 502, 765, 1094, 1388, 1662])
@@ -368,9 +392,17 @@ function landscape(env) {
     new T.PlaneGeometry(11.83, 2.16),
     new T.MeshBasicMaterial({
       map: texture(1024, 192, (c, w, h) => {
-        c.fillStyle = dino ? '#481432' : '#13203b'
+        const etched=dinoModels?.has('DinoGate')
+        c.fillStyle = etched ? '#27212d' : dino ? '#481432' : '#13203b'
         c.fillRect(0, 0, w, h)
-        c.strokeStyle = dino ? '#ff7f2b' : '#ffcb49'
+        if(etched){
+          c.fillStyle='#654a49'
+          c.fillRect(26,27,w-52,2);c.fillRect(26,h-27,w-52,2)
+          for(const x of [44,w-44]){
+            c.beginPath();c.moveTo(x,75);c.lineTo(x+12,96);c.lineTo(x,117);c.lineTo(x-12,96);c.fill()
+          }
+        }
+        c.strokeStyle = etched ? '#d9a569' : dino ? '#ff7f2b' : '#ffcb49'
         c.lineWidth = 14
         c.strokeRect(12, 12, w - 24, h - 24)
         c.fillStyle = '#fff3c2'
@@ -384,9 +416,16 @@ function landscape(env) {
   board.position.copy(arch.at(0, dino ? 7.3 : 6.88, -1.15))
   board.quaternion.copy(arch.q)
   scene.add(board)
+  if(dinoModels?.has('DinoGate')){
+    const gate=env.model('DinoGate')
+    gate.position.copy(arch.p)
+    gate.quaternion.copy(arch.q)
+    scene.add(gate)
+  }
+  const ashAsset=dinoModels?.get('AshPuff')
   const ash = new T.InstancedMesh(
-    new T.IcosahedronGeometry(1),
-    new T.MeshBasicMaterial(),
+    ashAsset?.geometry ?? new T.IcosahedronGeometry(1),
+    new T.MeshBasicMaterial({vertexColors:!!ashAsset,side:ashAsset?T.DoubleSide:T.FrontSide}),
     Math.max(1, peaks.length * 23),
   )
   const o = new T.Object3D(),
@@ -439,6 +478,13 @@ export function buildIslands(env) {
     ? dinosaur(env)
     : createEncounters({ ...env, guardian: kraken }, sites)
   const animate = obstacles(env, valley)
+  if(dino&&env.dinoModels?.has('RexTorso')){
+    const preview=dinosaurPreview(env)
+    valley.previewRex=(d,t)=>{
+      preview(d,t)
+      if(d!==null)animate.hide()
+    }
+  }
   valley.scenery = (d, t, clock) => {
     sea(t)
     decor(d, t)

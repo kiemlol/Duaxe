@@ -167,3 +167,7 @@ Bộ Cầu Rồng, cầu Sông Hàn, nhà phố, cảnh bãi biển và địa h
 ### V4: cây và tàu thuyền Mỹ Khê
 
 Vẽ lại hàng dừa ven biển, bổ sung bàng nhiều tầng tán và phượng vĩ. Đội tàu cá, ghe lưới và thúng chai ngoài Mỹ Khê là cảnh nền chuyển động, không tính va chạm trong cuộc đua. Hai cây cầu V3, quỹ đạo đua và các sự kiện giữ nguyên. Xem [nguồn Blender và cách xuất lại](models/danang-v4/README.md).
+
+## Đảo Khủng Long: bộ mẫu Blender mới
+
+T‑Rex, thảm thực vật tiền sử, hóa thạch, núi lửa và đạo cụ đua đều có mẫu mới. Bố cục, đường chạy và luật đua cũ giữ nguyên. Xem [nguồn và cách tích hợp](models/dino-v1/README.md).

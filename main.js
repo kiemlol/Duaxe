@@ -45,6 +45,7 @@ import {
   egypt,
   courseId,
   blenderArt,
+  dinoArtCount,
   valley,
   camera,
   V,
@@ -130,6 +131,8 @@ function syncCourse() {
       ? `1.800 m · BLENDER V${blenderArt}`
       : '1.800 m · ĐỒ HỌA DỰ PHÒNG'
   }
+  if(courseId==='dino') $('dino').querySelector('small').textContent = dinoArtCount===4
+    ? '2.120 m · BLENDER MỚI' : dinoArtCount ? '2.120 m · ĐỒ HỌA HỖN HỢP' : '2.120 m · ĐỒ HỌA CŨ'
   for (const id of ids) {
     $(id).setAttribute('aria-pressed', String(courseId === id))
     $('to-' + id).hidden = id === courseId

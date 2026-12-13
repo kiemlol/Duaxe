@@ -257,7 +257,7 @@ export function hazardState([kind, d, x], t) {
   }
 }
 export function obstacles(env, valley) {
-  const { dino, model, scene, frame, gap } = env
+  const { dino, model, scene, frame, gap, dinoModels } = env
   const list = hazards[dino ? 'dino' : 'pirate'].map((data) => {
     const [kind, d] = data
     const root = baseGroup({ base: frame(d) }, scene)
@@ -267,7 +267,7 @@ export function obstacles(env, valley) {
     marker.position.y = 0.06
     const obj =
       kind === 'vent'
-        ? mesh(root, new T.ConeGeometry(1.86, 5, 9), 0xff6e14)
+        ? dinoModels?.has('LavaVent') ? model('LavaVent') : mesh(root, new T.ConeGeometry(1.86, 5, 9), 0xff6e14)
         : model({ anchor: 'Anchor', cask: 'Cask', meteor: 'Meteor' }[kind])
     root.add(obj)
     if (kind === 'anchor') {
@@ -288,13 +288,16 @@ export function obstacles(env, valley) {
       }
     }
     const fragments = dino
-      ? Array.from({ length: 11 }, (_, i) =>
-          mesh(
-            root,
-            new T.OctahedronGeometry(0.24 + (i % 4) * 0.055),
-            [0xff4c16, 0xffcc21, 0xfff099][i % 3],
-          ),
-        )
+      ? Array.from({ length: 11 }, (_, i) => {
+          const size=0.24 + (i % 4) * 0.055
+          if(dinoModels?.has('Cinder')){
+            const part=model('Cinder')
+            part.scale.setScalar(size)
+            root.add(part)
+            return part
+          }
+          return mesh(root,new T.OctahedronGeometry(size),[0xff4c16,0xffcc21,0xfff099][i % 3])
+        })
       : []
     return { data, kind, d, root, obj, shadow, marker, fragments }
   })
@@ -330,7 +333,7 @@ export function obstacles(env, valley) {
     }
     return x
   }
-  return (t, d) => {
+  function animate(t,d) {
     for (const { root, kind, data, obj, shadow, marker, fragments } of list) {
       root.visible = Math.abs(gap(data[1] - d)) < 136
       if (!root.visible) continue
@@ -369,25 +372,60 @@ export function obstacles(env, valley) {
       })
     }
   }
+  animate.hide = () => { for(const {root} of list)root.visible=false }
+  return animate
 }
+// Both the chase and the start cinematic use the same five authored pivots.
+function makeRex(model,scene){
+  const root=new T.Group(),
+    body=model('RexTorso'),head=model('RexHead'),jaw=model('RexJaw'),tail=model('RexTail')
+  root.add(body)
+  body.add(head,tail)
+  head.add(jaw)
+  const legs=[-1,1].map(side=>{
+    const leg=model('RexLeg')
+    root.add(leg)
+    leg.position.x=side*1.44
+    return leg
+  })
+  scene.add(root)
+  return {root,body,head,jaw,tail,legs}
+}
+
+export function dinosaurPreview({model,scene,frame}){
+  const {root,body,head,jaw,tail,legs}=makeRex(model,scene)
+  root.name='Blender • T-Rex / mở màn'
+  root.visible=false
+  const shadow=mesh(root,new T.CircleGeometry(1,28),0x2c1222,.36)
+  shadow.rotation.x=-PI/2
+  shadow.scale.set(2.67,4.2,1)
+  shadow.position.y=.034
+  return (d,t)=>{
+    root.visible=d!==null
+    if(d===null)return
+    const fr=frame(d)
+    root.position.copy(fr.at(0))
+    root.quaternion.copy(fr.q)
+    root.rotateY(PI)
+    const a=clamp((t-2.7)/2.24,0,1)
+    body.position.y=4.44+.095*sin(t*4)
+    body.rotation.x=.032+.071*sin(a*PI)
+    head.position.set(0,2.04,2.54)
+    head.rotation.set(.095-.22*sin(a*PI),-.20*sin(a*PI),.045*sin(t*2))
+    jaw.rotation.x=.16+.63*sin(a*PI)**2
+    tail.position.set(0,.14,-2.18)
+    tail.rotation.set(.027,.18*sin(a*2.4),0)
+    legs.forEach((leg,j)=>{
+      leg.position.y=4.31
+      leg.rotation.x=j===0 ? .22 : -.21
+    })
+  }
+}
+
 // The dinosaur runs from the back of the group. It commits to a lane before lunging.
 export function dinosaur({ model, scene, frame, gap }) {
   const sites = [265, 1280].map((d) => ({ base: frame(d), d, rex: true }))
-  const root = new T.Group(),
-    body = model('RexTorso'),
-    head = model('RexHead'),
-    jaw = model('RexJaw'),
-    tail = model('RexTail')
-  root.add(body)
-  body.add(head, tail)
-  head.add(jaw)
-  scene.add(root)
-  const legs = [-1, 1].map((side) => {
-    const leg = model('RexLeg')
-    root.add(leg)
-    leg.position.x = side * 1.44
-    return leg
-  })
+  const {root,body,head,jaw,tail,legs}=makeRex(model,scene)
   const shadow = mesh(root, new T.CircleGeometry(1, 24), 0x2c1222, 0.51)
   shadow.rotation.x = -PI / 2
   shadow.scale.set(2.35, 5, 1)

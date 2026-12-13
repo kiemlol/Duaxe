@@ -15,6 +15,7 @@ import { buildDanang, danangSky, danangHeight } from './danang.js'
 import { getDanangBlender } from './danang-assets-v3.js'
 import { hasDanangV4Boats, hasDanangV4Trees } from './danang-coast-v4.js'
 import { createDanangEvents } from './danang-events.js'
+import { dinoPackNames, getDinoArt, lightDinoArt } from './dino-art.js'
 import { createSky } from './sky.js'
 import { library, progress } from './library.js'
 const atlas = {}
@@ -239,6 +240,7 @@ export function swapMounts(a, b) {
 export let courseId,
   blenderArt,
   danangSeaArt,
+  dinoArtCount,
   egypt,
   L,
   wrap,
@@ -267,6 +269,7 @@ export function activate(track) {
     courseId,
     blenderArt,
     danangSeaArt,
+    dinoArtCount,
     egypt,
     L,
     wrap,
@@ -337,6 +340,7 @@ async function createCourse(courseId, background) {
     danang = courseId === 'danang',
     island = !!course.path && !danang,
     dino = courseId === 'dino'
+  const dinosaurArt = dino ? getDinoArt().catch(error=>{console.warn(error);return null}) : null
   const blender = danang ? await getDanangBlender().catch((error)=>{
     console.warn('Đà Nẵng: tải mô hình Blender chưa thành công, dùng bản dự phòng.',error)
     return null
@@ -357,6 +361,13 @@ async function createCourse(courseId, background) {
     await rest()
   }
   const scene = new T.Group()
+  const dinoModels = await dinosaurArt
+  const onCourseModel = name => {
+    const asset = dinoModels?.get(name)
+    if(!asset)return model(name)
+    return asset.clone(false)
+  }
+  if(dinoModels?.size)lightDinoArt(scene)
   const fog = danang
     ? new T.Fog(0xaeb3cc, 106, 268)
     : island
@@ -594,11 +605,13 @@ async function createCourse(courseId, background) {
   }
   function instances() {
     for (let [name, objects] of Object.entries(props)) {
-      atlas[name].forEach((geo, i) => {
-        let mesh = new T.InstancedMesh(geo, i ? ink : solid, objects.length)
+      const authored = dinoModels?.get(name)
+      const layers=authored ? [authored.geometry] : atlas[name]
+      layers.forEach((geo, i) => {
+        let mesh = new T.InstancedMesh(geo, authored?.material ?? (i ? ink : solid), objects.length)
         mesh.frustumCulled = false
         scene.add(mesh)
-        groups.push({ mesh, objects, end: i ? 73 : 199 })
+        groups.push({ mesh, objects, end: i ? 73 : 199, gradeBank: !!authored && name==='Bank' })
       })
     }
   }
@@ -1050,16 +1063,18 @@ async function createCourse(courseId, background) {
   }
   function placeGifts() {
     for (let o of parcels) {
-      o.mesh = model('Gift')
+      o.mesh = onCourseModel('Gift')
       scene.add(o.mesh)
       o.a = frame(o.d)
       gifts.push(o)
     }
   }
+  const warmBanks=new T.Color(.91,.44,.37), forestBanks=new T.Color(1,1,1)
   function updateWorld(d, t, clock, sweep = false) {
+    if(!sweep)valley?.previewRex?.(null,t)
     if (island || danang) valley.scenery(d, t, clock, sweep)
     else if (!egypt) animateObstacles(d, t, clock)
-    for (let { mesh, objects, end } of groups) {
+    for (let { mesh, objects, end, gradeBank } of groups) {
       let n = 0
       for (let obj of objects) {
         let dist = gap(obj.d - d)
@@ -1068,11 +1083,19 @@ async function createCourse(courseId, background) {
             dist < (sweep ? end + 20 : end)) ||
           (valley &&
             valley.sites.some((s) => s.live && Math.abs(gap(s.d - obj.d)) < 58))
-        )
-          mesh.setMatrixAt(n++, obj.m)
+        ){
+          mesh.setMatrixAt(n,obj.m)
+          if(gradeBank){
+            const p=wrap(obj.d)
+            const hot=(p>695&&p<1040)||(p>1600&&p<1840)
+            mesh.setColorAt(n,hot?warmBanks:forestBanks)
+          }
+          n++
+        }
       }
       mesh.count = n
       mesh.instanceMatrix.needsUpdate = true
+      if(gradeBank&&n)mesh.instanceColor.needsUpdate=true
     }
     for (let o of gifts) {
       let z = gap(o.d - d)
@@ -1103,7 +1126,8 @@ async function createCourse(courseId, background) {
       pads,
       face,
       batch,
-      model,
+      model:onCourseModel,
+      dinoModels,
       put,
       rnd,
       dino,
@@ -1146,6 +1170,7 @@ async function createCourse(courseId, background) {
     courseId,
     blenderArt: !blender ? 0 : hasDanangV4Trees(blender) && hasDanangV4Boats(blender) ? 4 : 3,
     danangSeaArt: hasDanangV4Boats(blender),
+    dinoArtCount: dinoModels ? Object.values(dinoPackNames).filter(pack=>pack.every(name=>dinoModels.has(name))).length : 0,
     egypt,
     L,
     wrap,

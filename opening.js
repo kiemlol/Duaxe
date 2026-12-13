@@ -9,10 +9,12 @@ import {
   egypt,
   courseId,
   danangSeaArt,
+  valley,
   wrap,
 } from './world.js'
 import { note } from './audio.js'
 import { danangCoastShot } from './danang-coast-v4.js'
+import { dinoRexShot } from './dino-art.js'
 export const animalNames = [
   'Hạc đỉnh đỏ',
   'Cáo ba đuôi',
@@ -56,13 +58,14 @@ export function makeOpening(renderer, rs) {
   const me = rs[0],
     cap = $('caption')
   let shot = -1
-  function render(d, t, eye, look, fov) {
+  function render(d, t, eye, look, fov, rexDistance=null) {
     camera.position.copy(eye)
     camera.lookAt(look)
     camera.fov = fov
     camera.updateProjectionMatrix()
     sky.position.copy(eye)
     updateWorld(d, t, t, true)
+    valley?.previewRex?.(rexDistance,t)
     renderer.render(scene, camera)
   }
   function prepare(r, f, x, t, angle, action = 0) {
@@ -156,7 +159,7 @@ export function makeOpening(renderer, rs) {
           course(),
           courses[courseId].length.toLocaleString('vi-VN') + ' M   •   3 VÒNG',
         ],
-        ['TOÀN CẢNH', courses[courseId].point, ''],
+        courseId==='dino'&&valley?.previewRex ? ['SINH VẬT TRÊN ĐẢO','T-REX',''] : ['TOÀN CẢNH',courses[courseId].point,''],
         [danangSeaArt ? 'NGOÀI KHƠI' : 'ĐƯỜNG BAY', courses[courseId].air, ''],
       ]
       let [label, name, detail] = tags[k] || [
@@ -186,7 +189,7 @@ export function makeOpening(renderer, rs) {
     if (k < 3) {
       const d = courses[courseId].intro[k],
         fr = frame(d)
-      let pos, look
+      let pos, look, rexDistance=null
       if (courseId === 'danang') {
         if (k === 0) {
           pos = fr.at(27-17*a, 23-11*a, -39+18*a)
@@ -211,6 +214,9 @@ export function makeOpening(renderer, rs) {
           pos = fr.at(17-12*a, 14-4*a, -27+18*a)
           look = fr.at(-5, 2.2, 34+15*a)
         }
+      } else if (courseId==='dino'&&k===1&&valley?.previewRex){
+        const rex=dinoRexShot(frame,a)
+        pos=rex.pos;look=rex.look;rexDistance=rex.dino
       } else if (k === 0) {
         pos = fr.at(26 - 19 * a, 30 - 16 * a, -56 + a * 35)
         look = fr.at(0, 4, 36 - 13 * a)
@@ -221,7 +227,7 @@ export function makeOpening(renderer, rs) {
         pos = fr.at(-4 + 10 * a, 10 - a * 5, -33 + 40 * a)
         look = fr.at(0, egypt ? -3 : 3, 19 + 21 * a)
       }
-      render(d - 28, t, pos, look, (mobile ? 74 : 54) - 4 * a)
+      render((rexDistance??d) - 28,t,pos,look,(mobile ? 74 : 54)-4*a,rexDistance)
     } else {
       const fr = frame(pilot.d),
         side = pilot.x > 0 ? -1 : 1
