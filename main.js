@@ -17,6 +17,8 @@ import './powers.css'
 import './handling.css'
 import './islands.css'
 import './lobby.css'
+import './career-results.css'
+import { createCareer } from './career.js'
 import { garage } from './lobby.js'
 import { profileStore, qualityRatio, skins, timeLabel } from './lobby-profile.js'
 import { showroom, mountPreview, paintLivery, clearMountDye } from './lobby-stage.js'
@@ -78,6 +80,7 @@ const $ = (id) => document.getElementById(id)
 const clamp = T.MathUtils.clamp, mix = T.MathUtils.lerp
 const link = new URLSearchParams(location.search)
 const prefs = profileStore(undefined, link.get('mount'))
+const career = createCareer()
 if (link.has('mount')) {
   const current = new URL(location.href)
   current.searchParams.delete('mount')
@@ -110,6 +113,7 @@ const setPreview = mountPreview({
   angle: () => lobby.angle,
 })
 const lobby = garage(prefs,{
+  career,
   course:queryMap,
   mounts:location.hash==='#mounts',
   systemMotion,
@@ -338,6 +342,7 @@ function startIntro() {
   chord(294)
 }
 function countdown() {
+  career.beginRace()
   mode('count')
   stageClock = 0
   launch = 3
@@ -354,6 +359,7 @@ $('pickRide').onclick = () => {
 $('skip').onclick = () => (state === 'intro' ? countdown() : post?.skip())
 
 function reset() {
+  career.cancelRace()
   $('mapHint').hidden = true
   valley?.reset()
   lapUntil = goUntil = stageClock = 0
@@ -971,7 +977,10 @@ function finish() {
     (a, b) => (a.finish ?? Infinity) - (b.finish ?? Infinity) || b.d - a.d,
   )
   const best = prefs.record(courses[courseId].record, me.finish) ?? me.finish
-  post.finish(order, reel.seal(), best)
+  const reward = career.recordRace({
+    courseId, place: order.indexOf(me) + 1, time: me.finish, mount: me.kind,
+  })
+  post.finish(order, reel.seal(), best, reward)
 }
 function paintTake(s, view) {
   ;({ clock, time, speed, steer, boost, drift, spin } = s)

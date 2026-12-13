@@ -8,6 +8,32 @@ const speeds = [1, 0.5, 0.25, 1.5],
   lenses = ['ĐẠO DIỄN', 'TRÊN CAO', 'BÁM ĐUÔI']
 export function film(renderer, stable, mode, paint, reset, retry, format) {
   const stages = new Map()
+  const award = document.createElement('div')
+  award.id = 'career-award'
+  award.setAttribute('role', 'status')
+  award.hidden = true
+  $('results').append(award)
+  function showReward(reward) {
+    award.hidden = !reward
+    if (!reward) return
+    const { xp, snapshot, unlocked, leveled } = reward
+    const { level, levelXP, nextXP } = snapshot
+    const gain = document.createElement('strong')
+    gain.textContent = '+' + xp + ' XP'
+    const rank = document.createElement('b')
+    rank.textContent = 'CẤP ' + level + (leveled ? ' ↑' : '')
+    const meter = document.createElement('span')
+    meter.style.setProperty('--amount', (levelXP / nextXP) * 100 + '%')
+    meter.setAttribute('role', 'progressbar')
+    meter.setAttribute('aria-label', 'Tiến độ lên cấp')
+    meter.setAttribute('aria-valuemax', nextXP)
+    meter.setAttribute('aria-valuenow', levelXP)
+    const note = document.createElement('small')
+    note.textContent = unlocked.length
+      ? 'Mở: ' + unlocked.at(-1) + (unlocked.length > 1 ? ' +1' : '')
+      : levelXP + ' / ' + nextXP + ' XP tới cấp ' + (level + 1)
+    award.replaceChildren(gain, rank, meter, note)
+  }
   let phase,
     stage,
     takes,
@@ -25,13 +51,15 @@ export function film(renderer, stable, mode, paint, reset, retry, format) {
     elapsed = 0
   }
   function clear() {
+    award.hidden = true
     $('timings').close()
     stage?.exit()
     if (lineup) changeLineup(stable, lineup)
     phase = lineup = takes = null
     music(0, false)
   }
-  function finish(order, clips, best) {
+  function finish(order, clips, best, reward) {
+    showReward(reward)
     lineup = stable.map((r) => r.kind)
     takes = clips
     sorted = order

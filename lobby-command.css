@@ -1,0 +1,287 @@
+/* Hayate's racing license and pit controls. All sizing adapts to the panel,
+   including split-screen and a phone turned sideways. */
+#garage:is([data-page='profile'],[data-page='settings']) .garage-panel {
+  width:min(100%,940px);align-self:center;height:100%;
+  background:radial-gradient(ellipse at 100% 0%,#4b304c66,transparent 68%),#201931fc
+}
+#garage:is([data-page='profile'],[data-page='settings']) #garage-content {
+  flex:1;padding:0;container-type:inline-size;scroll-padding-top:86px;
+}
+.cmd-room {
+  --pad:clamp(11px,2.5cqw,24px);--space:clamp(9px,1.7cqw,16px);
+  --mist:#e4d0e3;--aqua:#73efd2;--rail:#75556f;--title-size:clamp(18px,3cqw,25px);
+  --checker:conic-gradient(#ffffff0b 25%,transparent 0 50%,#ffffff0b 0 75%,transparent 0) 0 0/20px 20px;
+  font-size:clamp(14px,1.86cqw,17px);font-variant-numeric:tabular-nums;
+}
+.cmd-room svg {width:30px;height:auto;flex:none;display:block}
+.cmd-room .cmd-icon {width:1.4em}
+.cmd-room small,.cmd-note {display:block;color:var(--mist);font-size:clamp(12px,1.49cqw,14px);line-height:1.43;margin-top:3px}
+.cmd-top {
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:var(--space) var(--pad);background:linear-gradient(110deg,#302440,#231b32 83%);
+  box-shadow:0 2px #171127;
+}
+#garage .cmd-room .cmd-top h1 {
+  display:flex;align-items:center;gap:13px;font:clamp(25px,4.5cqw,42px)/1.15 Anton,sans-serif;
+  margin:0;text-shadow:2px 2px #160f24;letter-spacing:.015em;
+}
+.cmd-top h1:before {content:'';display:inline-block;width:10px;height:.83em;background:linear-gradient(90deg,var(--chapter) 58%,transparent 58% 78%,var(--chapter) 78%);transform:skew(-14deg)}
+.cmd-tabs {display:flex;border-radius:9px;gap:3px;background:#160f25;padding:3px;border:1px solid #604661}
+#garage .cmd-tabs button {
+  color:var(--mist);font-size:clamp(13px,1.85cqw,17px);flex:1 0 auto;text-align:center;
+  padding:7px clamp(9px,2.1cqw,22px);min-height:38px;border-radius:6px;
+}
+#garage .cmd-room .cmd-tabs button[aria-pressed='true'] {
+  background:linear-gradient(160deg,#fff1c8,#ffc130 70%,#ff9829);
+  box-shadow:inset 0 2px #fff7cd,inset 0 -3px #e48325;
+  color:#21142d;
+}
+.cmd-body {padding:var(--space) var(--pad) var(--pad);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space)}
+.cmd-warning {background:#71314d;color:#ffe8b0;font-size:13px;padding:8px var(--pad)}
+.cmd-head {display:flex;align-items:center;gap:8px;font:var(--title-size)/1.23 Anton,sans-serif;text-transform:uppercase;letter-spacing:.025em}
+.cmd-head small {margin:0 0 0 auto;font:800 .61em/1.25 'Be Vietnam Pro',sans-serif;letter-spacing:0;color:var(--chapter);text-transform:none}
+.cmd-block,.cmd-adjust,.cmd-switches {border:1px solid #5a4260;border-radius:12px;background:linear-gradient(140deg,#3a2a48,#2a203b);padding:var(--space)}
+.cmd-block>.cmd-head {padding-bottom:10px;border-bottom:1px solid #ffffff1f}
+.cmd-head .cmd-icon {width:1.2em;color:var(--chapter)}
+#garage .cmd-room .cmd-go {
+  background:linear-gradient(175deg,#fff1a1,#ffc231 65%,#fa8b28);color:var(--bk);
+  border:2px solid var(--bk);border-radius:8px;box-shadow:inset 0 2px #fff1b6,inset 0 -3px #e5802e,0 2px var(--bk);
+  font:clamp(17px,2.8cqw,23px)/1.15 Anton,sans-serif;text-transform:uppercase;
+  padding:8px 12px;min-height:42px;display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;
+}
+.cmd-go .cmd-icon {width:.9em}
+
+/* Racing license: reuse the original illustrated sky, not a second renderer. */
+.cmd-license {
+  position:relative;isolation:isolate;overflow:hidden;border:2px solid #f6bc72;border-radius:13px;
+  background:linear-gradient(105deg,#78213c,#b43242 46%,#541b3a);box-shadow:0 3px #160f25;
+}
+.cmd-license:before,.cmd-license:after {content:'';position:absolute;inset:0;z-index:-1}
+.cmd-license:before {
+  left:26%;background:url('./lobby-art/sky-flight.webp') 46% 16%/cover no-repeat;
+  mask-image:linear-gradient(110deg,transparent 12%,#000 46%);
+}
+.cmd-license:after {
+  background:linear-gradient(106deg,transparent 37%,#ffb86342 37% 38%,transparent 38% 39%,#ffd66759 39% 39.5%,transparent 39.5%),
+    linear-gradient(168deg,transparent 59%,#130f27b3),var(--checker);
+  mask-image:linear-gradient(90deg,#000 40%,transparent 70%);
+}
+.cmd-identity {display:grid;gap:8px;width:max(49%,245px);padding:var(--pad);text-shadow:0 2px #270e32}
+.cmd-name {display:flex;align-items:center;gap:13px;font:clamp(34px,6.8cqw,65px)/1.08 Anton,sans-serif;letter-spacing:.035em;text-shadow:2px 3px var(--bk);transform:skew(-6deg)}
+.cmd-name span {
+  font:clamp(14px,2.45cqw,21px)/1.1 Anton,sans-serif;color:var(--bk);background:#ffd466;
+  border-radius:5px;padding:.28em .48em;letter-spacing:.035em;text-shadow:none;box-shadow:0 2px var(--bk)
+}
+#garage .cmd-license .cmd-badge {
+  justify-self:start;display:flex;align-items:center;gap:6px;background:#24132de8;padding:5px 10px 5px 6px;
+  color:#ffdf86;min-height:35px;border:1px solid #ffd69c99;border-radius:6px;
+}
+.cmd-badge svg {width:1.55em}
+.cmd-badge .cmd-icon {width:.93em}
+.cmd-xp {display:flex;justify-content:space-between;color:#fff6e0;gap:5px;font-size:clamp(12px,1.65cqw,15px)}
+.cmd-gauge {display:block;height:11px;overflow:hidden;transform:skew(-11deg);border:2px solid #21142d;background:#23142fc7;border-radius:3px;box-shadow:0 1px #ffdcab6b}
+.cmd-gauge>span {height:100%;display:block;background:repeating-linear-gradient(90deg,#ffffff2b 0 2px,transparent 2px 16px),linear-gradient(#fff699,#ffc123 70%);transform-origin:left}
+.cmd-team {display:flex;background:#15132adc;border-top:1px solid #fff6d844}
+#garage .cmd-team button {display:flex;align-items:center;justify-content:center;flex:1;gap:7px;min-height:44px;padding:3px 7px;color:var(--rice);font-size:clamp(12px,1.65cqw,15px);text-align:center}
+#garage .cmd-team button+button {border-left:1px solid #fff6d84a}
+.cmd-team svg {width:2em}
+.cmd-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 0}
+.cmd-stats div {display:grid;justify-items:center;gap:5px;color:var(--mist);text-align:center;font-size:clamp(12px,1.7cqw,15px)}
+.cmd-stats div+div {border-left:1px solid #fff1ca33}
+.cmd-stats strong {font:clamp(24px,4cqw,40px)/1 Anton,sans-serif;color:#fff6e4}
+.cmd-stats div:nth-child(2) strong {color:var(--gold)}
+.cmd-split,.cmd-av,.cmd-guides {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+#garage .cmd-room .cmd-shortcut {
+  border-radius:9px;border:1px solid #ef8a714f;color:var(--rice);display:flex;align-items:center;gap:.55em;
+  padding:var(--space);background:linear-gradient(113deg,#86344a 0%,#56233c 65%,transparent 95%),var(--checker),#612342;
+}
+#garage .cmd-room .cmd-shortcut+button {border-color:#8290f27a;background:linear-gradient(113deg,#3e4b88,#373263 70%,transparent 95%),var(--checker),#3a2f65}
+.cmd-shortcut svg:first-child {width:2.1em;color:#a9d5ff}
+.cmd-shortcut svg:last-child {margin-left:auto;width:1.1em;color:#fff4be}
+.cmd-shortcut small {color:#ffdda4}
+.cmd-shortcut+button small {color:#c1e5ff}
+.cmd-finish,.cmd-debut,.cmd-initial,.cmd-rule,.cmd-setting {display:flex;align-items:center;gap:var(--space);padding:var(--space) 0}
+.cmd-finish:last-child,.cmd-debut,.cmd-setting:last-child {padding-bottom:0}
+.cmd-finish+.cmd-finish,.cmd-setting+.cmd-setting {border-top:1px solid #fff1ca24}
+.cmd-finish span:last-child {margin-left:auto;text-align:right}
+.cmd-finish span:last-child small {color:var(--aqua)}
+.cmd-place {min-width:2em;padding:6px;text-align:center;font:clamp(17px,3cqw,24px)/1 Anton,sans-serif;background:#504060;border-radius:6px;transform:skew(-6deg);box-shadow:0 2px #190f29}
+.cmd-place-1 {background:#ffcd50;color:#411d27}
+.cmd-place-2 {background:#cedeef;color:#28274a}
+.cmd-place-3 {background:#ffa765;color:#522230}
+.cmd-debut>svg,.cmd-initial>svg,.cmd-rule>svg,.cmd-rule>span>.cmd-icon {width:clamp(34px,6cqw,55px);color:var(--gold)}
+.cmd-go,.cmd-title,.cmd-locked {margin-left:auto}
+
+/* Rewards and course records. */
+.cmd-missions {display:grid;gap:var(--space);grid-template-columns:repeat(3,minmax(0,1fr))}
+.cmd-mission {
+  display:flex;flex-direction:column;padding:var(--space);
+  border-radius:9px;background:linear-gradient(150deg,#3e3655,#211b38);border:1px solid #745e80;
+}
+.cmd-mission[data-complete='true'] {background:linear-gradient(153deg,#7f3747,#3d2444 65%);border-color:#eeb65f}
+.cmd-task,.cmd-prize,.cmd-progress,.cmd-locked {display:flex;align-items:center;gap:8px}
+.cmd-task {flex:1;align-items:flex-start;line-height:1.3}
+.cmd-task .cmd-medal {width:clamp(35px,5.2cqw,50px);transform:rotate(-9deg)}
+.cmd-mission[data-complete='false'] .cmd-medal {filter:saturate(.58);opacity:.78}
+.cmd-prize {color:#ffd476;border-top:1px dashed #ffe1be4d;padding-top:10px;line-height:1.28;flex-wrap:wrap}
+.cmd-prize small {margin:0 0 4px;font-size:12px}
+.cmd-progress {padding:11px 0;font-size:13px}
+.cmd-progress .cmd-gauge {flex:1;height:9px}
+.cmd-locked {color:#cbb5ce;gap:4px;font-size:12px;min-height:38px}
+.cmd-locked .cmd-icon {width:16px}
+#garage .cmd-room .cmd-title {
+  flex:none;display:inline-flex;align-items:center;gap:4px;justify-content:center;text-align:center;
+  border-radius:6px;padding:7px 10px;font-size:13px;color:var(--bk);background:#ffd264;
+  min-height:38px;box-shadow:0 2px #1e132f;
+}
+#garage .cmd-room .cmd-title[aria-pressed='true'] {border:1px solid #64d6c6;background:#163743;color:#92ffe2;box-shadow:none;filter:none;opacity:1}
+.cmd-rule {border-radius:10px;padding:var(--space);color:#ffde8b;background:#191329;border-left:4px solid #ffbc50}
+.cmd-rule span:first-child {flex-shrink:0}
+.cmd-note {margin:10px 0}
+.cmd-records {display:grid;gap:8px}
+#garage .cmd-room .cmd-track {
+  display:flex;align-items:center;gap:clamp(6px,1.6cqw,14px);min-height:64px;
+  padding:5px var(--space) 5px 5px;border-radius:8px;border:1px solid #634c70;
+  background:linear-gradient(107deg,#49344f,#231d39 65%);line-height:1.32;
+}
+.cmd-track img {width:18%;max-width:120px;min-height:48px;aspect-ratio:2.05;border-radius:5px;object-fit:cover}
+.cmd-track .cmd-medal {width:clamp(24px,4.7cqw,44px)}
+.cmd-track .cmd-icon {color:var(--gold);width:1em}
+.cmd-time {margin-left:auto;white-space:nowrap;font:clamp(17px,2.8cqw,24px)/1.1 Anton,sans-serif;letter-spacing:.03em;color:#ffe29a;min-width:3.3em;text-align:right}
+.cmd-track-name small {font-size:clamp(11px,1.45cqw,14px)}
+@media (hover:hover) {
+  #garage .cmd-room .cmd-track:hover,#garage .cmd-room .cmd-shortcut:hover {border-color:#ffcf73}
+  #garage .cmd-team button:hover {background:#ffcb6526}
+}
+
+/* Pit controls use native form elements. Paired labels give each switch a
+   full-row hit area and changes don't need a page rerender. */
+.cmd-prefs {display:grid;gap:var(--space)}
+.cmd-adjust {
+  position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(124deg,#3d3961,#302442);
+  border:1px solid #64598b;border-top:3px solid #94cdff;padding:var(--space) var(--pad)
+}
+.cmd-adjust:before {
+  content:'';position:absolute;inset:0;z-index:-1;background:var(--checker);
+  mask-image:linear-gradient(105deg,transparent 43%,#000)
+}
+.cmd-adjust:first-child {background:linear-gradient(124deg,#5f304b,#392741);border-color:#955570;border-top-color:#ffab83}
+.cmd-adjust label {display:flex;align-items:center;gap:9px;font:var(--title-size)/1.3 Anton,sans-serif;letter-spacing:.02em;text-transform:uppercase;margin-bottom:8px}
+.cmd-adjust .cmd-icon {color:#a2d7ff;width:1.24em}
+.cmd-adjust:first-child .cmd-icon {color:#ffb68c}
+#garage .cmd-adjust #garage-vol-label {margin-left:auto;float:none;letter-spacing:.02em;font-size:1.05em}
+#garage .cmd-adjust #garage-volume {accent-color:#ffd05a;touch-action:pan-y;cursor:pointer;margin:0}
+#garage .cmd-adjust #garage-quality {
+  border:1px solid #8e78a6;background-color:#251c3c;font-size:16px;cursor:pointer;
+  box-shadow:0 2px #191329;
+}
+.cmd-adjust .cmd-note-smooth,.cmd-adjust .cmd-note-sharp {display:none}
+.cmd-adjust:has(option:is([value='smooth'],[value='sharp']):checked) .cmd-note-auto {display:none}
+.cmd-adjust:has(option[value='smooth']:checked) .cmd-note-smooth,
+.cmd-adjust:has(option[value='sharp']:checked) .cmd-note-sharp {display:block}
+.cmd-switches {padding:2px var(--pad) var(--space)}
+.cmd-setting {cursor:pointer;min-height:64px}
+.cmd-setting .cmd-icon {
+  width:clamp(34px,5.8cqw,52px);color:#ffdd99;padding:7px;border-radius:10px;
+  background:#201931;border:1px solid #785675;box-shadow:0 2px #1c152a;
+}
+.cmd-setting:nth-child(2) .cmd-icon {color:#ffacbc}
+.cmd-setting:nth-child(3) .cmd-icon {color:#b4dfff}
+#garage .cmd-setting .cmd-toggle {
+  width:54px;height:30px;flex:none;position:relative;cursor:pointer;margin:0 0 0 auto;
+  appearance:none;-webkit-appearance:none;background:#5d4866;border:2px solid var(--bk);
+  border-radius:18px;box-shadow:inset 0 2px #0003,0 1px #bd93a95c;
+}
+.cmd-toggle:before {
+  content:'';position:absolute;inset:2px auto auto 2px;width:22px;height:22px;
+  background:linear-gradient(155deg,#fffde0,#ffc475);border-radius:100%;
+  box-shadow:0 1px 2px #241329;transition:transform .16s ease-out;
+}
+.cmd-toggle:after {content:'';position:absolute;left:32px;top:12px;width:10px;height:2px;background:#e2cedf}
+#garage .cmd-setting .cmd-toggle:checked {background:#25caab}
+.cmd-toggle:checked:before {transform:translateX(24px)}
+.cmd-toggle:checked:after {left:9px;top:7px;background:none;width:5px;height:9px;border:solid #153043;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.cmd-guide {display:flex;align-items:center;gap:10px;padding:8px 0;color:var(--mist);font-size:clamp(12px,1.7cqw,15px)}
+.cmd-guide+.cmd-guide {border-top:1px solid #fff3d51f}
+.cmd-guide span {
+  flex:0 0 6.2em;text-align:center;border-radius:6px;line-height:1.25;
+  padding:5px 3px;min-height:26px;background:#29213c;color:#abdbff;
+  border:1px solid #77698b;box-shadow:0 2px #1b1629
+}
+.cmd-guides .cmd-block:first-child .cmd-guide span {color:#ffcf78}
+.cmd-guide:last-child {padding-bottom:0}
+
+@container (max-width:760px) {
+  .cmd-missions {grid-template-columns:1fr}
+  .cmd-mission {padding:10px}
+  .cmd-task {gap:12px}
+  .cmd-task .cmd-medal {width:42px}
+  .cmd-progress {padding:6px 0}
+  .cmd-prize {padding-top:6px}
+}
+@container (max-width:565px) {
+  #garage .cmd-top h1 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .cmd-tabs {width:100%}
+  #garage .cmd-tabs button {min-height:38px;padding:6px 4px;font-size:13px}
+  .cmd-room {--pad:10px;--space:9px}
+  .cmd-license:before {left:6%;background-size:128% auto;background-position:12% 8%;mask-image:linear-gradient(102deg,transparent 27%,#000 59%)}
+  .cmd-license:after {mask-image:linear-gradient(90deg,#000 34%,transparent 73%)}
+  .cmd-identity {gap:6px;width:65%;min-width:190px}
+  #garage .cmd-license .cmd-badge {font-size:12px;min-height:32px;padding:4px 7px;gap:5px}
+  .cmd-name {gap:9px;font-size:31px}
+  .cmd-xp {font-size:11px}
+  .cmd-team svg {width:21px}
+  #garage .cmd-team button {gap:5px;min-height:41px}
+  .cmd-stats {padding-block:3px}
+  #garage .cmd-room .cmd-shortcut {font-size:13px;gap:6px;padding:9px 7px;line-height:1.25}
+  .cmd-shortcut svg:first-child {width:23px}
+  .cmd-shortcut svg:last-child {width:13px}
+  .cmd-shortcut small {font-size:11px}
+  .cmd-av,.cmd-guides {grid-template-columns:1fr}
+  .cmd-adjust label {margin-bottom:4px}
+  .cmd-guide span {flex-basis:7.2em}
+  .cmd-head small {font-size:12px}
+  .cmd-finish {font-size:13px;gap:8px}
+  .cmd-finish small {font-size:11px}
+  .cmd-debut,.cmd-rule {display:grid;grid-template-columns:auto 1fr}
+  .cmd-debut .cmd-go,.cmd-rule .cmd-go {grid-column:1/-1;width:100%}
+  .cmd-track img {width:16%;border-radius:4px}
+  .cmd-track-name {font-size:13px}
+  .cmd-track .cmd-icon {width:12px}
+  .cmd-title {font-size:12px}
+}
+@container (max-width:390px) {
+  .cmd-shortcut svg:last-child {display:none}
+  .cmd-identity {width:66%}
+  .cmd-track img {width:46px}
+  .cmd-track .cmd-medal {width:20px}
+  .cmd-track .cmd-icon {width:10px}
+  .cmd-track-name {font-size:12px}
+  .cmd-track-name small {font-size:10.5px}
+  .cmd-time {font-size:15px}
+  .cmd-prize {font-size:13px}
+}
+@container (max-width:319px) {
+  .cmd-track img {display:none}
+  #garage .cmd-team button {font-size:11px}
+  .cmd-shortcut svg:first-child {display:none}
+  .cmd-identity {min-width:180px}
+  .cmd-stats div {font-size:11px}
+  #garage .cmd-tabs button {font-size:12px;padding-inline:2px}
+  .cmd-setting .cmd-icon {display:none}
+}
+@media (max-height:530px) and (orientation:landscape) {
+  .cmd-top {position:static;padding-block:5px}
+  .cmd-room {--space:9px;--pad:12px}
+  #garage .cmd-room .cmd-top h1 {font-size:24px}
+  #garage .cmd-tabs button {min-height:32px}
+  #garage:is([data-page='profile'],[data-page='settings']) #garage-content {scroll-padding-top:6px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #garage[data-motion='full'] .cmd-gauge>span {animation:cmd-fill .45s ease-out both}
+  #garage[data-motion='full'] .cmd-body {animation:cmd-rise .18s ease-out both}
+  #garage[data-motion='full'] .cmd-mission[data-complete='true'] .cmd-medal {animation:cmd-ribbon .4s ease-out both}
+}
+@keyframes cmd-fill {from {transform:scaleX(0)}}
+@keyframes cmd-rise {from {opacity:.35;transform:translateY(5px)}}
+@keyframes cmd-ribbon {from {transform:scale(.4) rotate(-20deg)}70% {transform:scale(1.15) rotate(4deg)}}

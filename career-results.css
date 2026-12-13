@@ -1,0 +1,59 @@
+/* A small pit-board clear of the central podium and bottom replay controls. */
+#career-award {
+  --amount: 0%;
+  position: absolute;
+  top: max(3.5%, env(safe-area-inset-top));
+  left: max(2.4%, env(safe-area-inset-left));
+  width: clamp(128px, 21vw, 314px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .38em .5em;
+  background: linear-gradient(110deg, #28334e, #131a32 90%);
+  color: var(--paper);
+  font: 800 clamp(11px, 1.1vw, 16px)/1.25 'Be Vietnam Pro', sans-serif;
+  padding: .57em .9em .64em;
+  border: 2px solid var(--night);
+  border-left: .38em solid var(--verm);
+  box-shadow: 2px 3px 0 #11162c70, inset 0 0 0 1px #ffffff24;
+  border-radius: .56em .14em .56em .14em;
+  pointer-events: none;
+}
+#career-award[hidden] { display: none }
+#career-award strong {
+  font-size: 1.22em;
+  color: #ffda71;
+  font-style: italic;
+}
+#career-award span {
+  grid-column: 1 / -1;
+  height: .4em;
+  background: #465679;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#career-award span::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: var(--amount);
+  background: linear-gradient(90deg, #ff704d, #ffd862);
+}
+#career-award small {
+  grid-column: 1 / -1;
+  font-size: .89em;
+  font-weight: 700;
+  color: #ffe1a5;
+}
+#career-award small:empty { display: none }
+@media (max-aspect-ratio: 1/1) {
+  #career-award {
+    width: min(65vw, 300px);
+    top: max(1.8%, env(safe-area-inset-top));
+    padding: .35em .75em;
+    row-gap: .26em;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 740px), (max-width: 700px) and (orientation: landscape) {
+  #career-award small { display: none }
+}

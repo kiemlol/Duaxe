@@ -267,3 +267,23 @@ body[data-throttle='on'][data-mode='racing'] #touchBrake {display:grid;place-ite
   min-height:0; overflow:auto; overscroll-behavior:contain; align-content:start;
   padding:2px 4px 2px 2px; scrollbar-width:thin; scrollbar-color:#b97374 #241c34;
 }
+
+
+/* Shared V9 inner-screen identity; the V8 illustration/layout stay untouched. */
+#garage[data-page='race'] {--chapter:#ffca58}
+#garage[data-page='mounts'] {--chapter:#65dfd5}
+#garage[data-page='skins'] {--chapter:#f6a7ff}
+#garage[data-page='inventory'] {--chapter:#fd9879}
+#garage[data-page='profile'] {--chapter:#ffdc84}
+#garage[data-page='settings'] {--chapter:#a8c8ff}
+#garage:not([data-page='home']) .garage-panel-top {
+  flex-shrink:0;
+  background:linear-gradient(105deg,#342443,#171326 74%);
+  border-bottom:1px solid color-mix(in srgb,var(--chapter) 43%,transparent);
+  color:var(--chapter);letter-spacing:.075em;
+}
+#garage #garage-back {display:inline-flex;align-items:center;gap:5px}
+#garage #garage-back svg {width:1.15em;height:1.15em}
+#garage:not([data-page='home']) .garage-status {
+  flex-shrink:0;box-shadow:inset 3px 0 var(--chapter);
+}

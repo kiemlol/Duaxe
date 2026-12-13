@@ -172,8 +172,14 @@ Vẽ lại hàng dừa ven biển, bổ sung bàng nhiều tầng tán và phư�
 
 T‑Rex, thảm thực vật tiền sử, hóa thạch, núi lửa và đạo cụ đua đều có mẫu mới. Bố cục, đường chạy và luật đua cũ giữ nguyên. Xem [nguồn và cách tích hợp](models/dino-v1/README.md).
 
-## Sảnh chính Sakura Sky Cup
+## Sảnh chính Sakura Sky Cup (Bản sảnh V9)
 
 - Mở game vào sảnh arcade với tranh nền và hoạt ảnh 2D. Chọn **Đua thường**, chọn một trong 5 đường đua rồi bấm **Xuất phát**. Liên kết `?map=dino` chọn sẵn Đảo Khủng Long mà không tự xuất phát.
 - **Thú cưỡi** là nơi duy nhất trong sảnh hiển thị mô hình 3D có thể xoay; `#mounts` mở thẳng mục này. Game chỉ nạp dữ liệu mô hình khi mở Thú cưỡi hoặc bắt đầu đua. Nếu trình duyệt không hỗ trợ WebGL 2, phòng Thú cưỡi dùng ảnh mẫu và vẫn cho chọn trang bị; cuộc đua 3D cần WebGL 2.
 - **Skin** dùng bảng màu 2D để thử màu; chọn **Trang bị** để lưu và áp dụng khi đua. **Túi đồ** là nơi tra vật phẩm dùng trong trận. **Hồ sơ** giữ kỷ lục riêng của từng map. Cài đặt, trang bị và kỷ lục lưu trên từng trình duyệt, không cần tài khoản. Link cũ kèm `mount` chỉ áp dụng trong phiên, không tự ghi đè thú cưỡi đã lưu.
+
+### Tiến trình tay đua V9
+
+- Hoàn thành đủ ba vòng để ghi thành tích, nhận XP và cập nhật huy chương tốt nhất của đường đua. Không thưởng khi bỏ cuộc hoặc xem lại. Mỗi lần về đích nhận 40 XP; hạng 1/2/3 cộng thêm 40/25/15 XP; lần hoàn thành V9 đầu tiên trên mỗi đường đua cộng 20 XP. Mỗi cấp cần 120 XP.
+- Vào **Hồ sơ** để xem nhiệm vụ, lịch sử gần đây và kỷ lục từng đường đua. Các danh hiệu mở bằng thành tích chỉ thay đổi hồ sơ, không tăng chỉ số, không khóa bộ skin và thú cưỡi V8. Kỷ lục cũ vẫn giữ nguyên; nhiệm vụ chỉ tính những lượt hoàn thành mới.
+- Phòng **Túi đồ** mô tả cách dùng từng vật phẩm trong trận; không có cửa hàng, giao dịch hoặc xếp hạng trực tuyến.

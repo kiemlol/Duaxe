@@ -1,0 +1,362 @@
+/* The three collection pages use the existing top rail and bottom dock.
+   Measure the actual safe area between them, including the optional status. */
+#garage:is([data-page='inventory'],[data-page='skins']) .garage-panel {width:min(100%,1100px)}
+#garage:is([data-page='inventory'],[data-page='skins'],[data-page='mounts']) #garage-content {
+  container:collection / size;flex:1 1 0;padding:clamp(9px,1.9vmin,23px);
+  background:radial-gradient(ellipse at 70% -25%,#88456c42,transparent 70%),linear-gradient(145deg,#2a203d,#201831 76%);
+}
+#garage:is([data-page='inventory'],[data-page='skins'],[data-page='mounts']) .garage-status {
+  font-size:clamp(12px,1.65vmin,16px);padding:6px 14px
+}
+#garage .cc {
+  --gap:clamp(8px,min(2.6cqh,2.4cqw),20px);
+  --sm:clamp(11px,1.65vmin,16px);
+  --copy:clamp(13px,min(2.95cqh,2.3cqw),18px);
+  --edge2:2px solid var(--bk);
+  --frame:0 3px 0 var(--bk),inset 0 1px 0 #fff2;
+  display:grid;width:100%;min-height:100%;gap:var(--gap);grid-template-columns:minmax(0,1fr)
+}
+#garage .cc-head {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#garage .cc-head h1 {margin:0;display:flex;align-items:center;gap:.23em;font-size:clamp(24px,7cqh,42px);line-height:1.15}
+#garage .cc-head h1 svg {width:1.15em;height:1.15em;filter:drop-shadow(0 2px 0 #171429)}
+#garage .cc-head:before {
+  content:'';order:1;flex:1;margin:0 6px;height:9px;transform:skewX(-24deg);
+  background:repeating-linear-gradient(90deg,var(--chapter) 0 5px,transparent 5px 8px);
+  mask-image:linear-gradient(to right,#0008,transparent)
+}
+#garage .cc-head>:last-child {order:2}
+#garage .cc button.cc-route {
+  display:flex;align-items:center;gap:8px;background:linear-gradient(#4c395f,#352646);
+  padding:6px 11px 7px;min-height:42px;border:1px solid #8d6e9a;
+  border-radius:9px;color:var(--rice);font-size:clamp(12px,1.95vmin,16px);box-shadow:var(--frame)
+}
+#garage .cc-route svg:first-child {width:1.9em;height:1.9em}
+#garage .cc-route .cc-arrow {width:10px;height:15px;color:var(--gold);margin-left:auto}
+#garage .cc-route small {display:block;color:#e3bdd6;font-size:.8em;margin-bottom:3px}
+#garage .cc-current,#garage .cc-total {font-size:var(--sm);color:#decbdc}
+#garage .cc-current b {display:inline-block;margin-left:6px;color:var(--rice)}
+#garage .cc-seal {
+  position:absolute;right:3px;top:3px;width:clamp(17px,3vmin,24px);aspect-ratio:1;border-radius:50%;
+  background:var(--gold);color:#211728;box-shadow:0 0 0 2px var(--bk);z-index:1
+}
+#garage .cc-seal svg {width:100%;height:100%}
+
+/* Blender renders. Same pose, framing and rig colours as the in-game dyes. */
+#garage:is([data-page='mounts'],[data-page='skins']) {--sheet:url('./lobby-art/mount-kit.webp')}
+#garage:is([data-page='mounts'],[data-page='skins'])[data-skin='tide'] {--sheet:url('./lobby-art/mount-tide.webp')}
+#garage:is([data-page='mounts'],[data-page='skins'])[data-skin='night'] {--sheet:url('./lobby-art/mount-night.webp')}
+#garage:is([data-page='mounts'],[data-page='skins'])[data-skin='ember'] {--sheet:url('./lobby-art/mount-ember.webp')}
+#garage[data-page='mounts'][data-skin] #garage-poster,#garage .cc-sprite {
+  position:absolute;inset:0;margin:auto;aspect-ratio:460/350;width:min(100cqw,131.42857cqh);height:auto;
+  background-image:var(--sheet);background-size:300% 300%;background-repeat:no-repeat;
+  filter:drop-shadow(0 5px 3px #1a0b2880)
+}
+#garage[data-page='mounts'] #garage-stage {
+  background:linear-gradient(0deg,#1e142f99,transparent 24%),url('./lobby-art/mount-festival.svg') center/100% 100% no-repeat #b8486e
+}
+#garage[data-page='mounts'] #garage-stage:before {
+  inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,#230f3255);
+  transform:none;box-shadow:inset 0 0 0 2px #ffd28888;border-radius:12px
+}
+#garage[data-page='mounts'] .stage-plinth {
+  background:radial-gradient(ellipse,#bc6772 5%,#7c3552 55%,#41213d 66%);
+  border-color:#ffca85;box-shadow:inset 0 0 0 3px #462440,inset 0 0 0 5px var(--livery),0 6px #1f1530
+}
+#garage[data-page='mounts'] .stage-tag {gap:0}
+#garage[data-page='mounts'] .stage-tag strong {
+  -webkit-text-stroke:.12em #21162f;paint-order:stroke fill;
+  filter:drop-shadow(0 2px 0 #1e132dd9)
+}
+#garage[data-page='mounts'] :is(.stage-sample,.stage-orbit) {
+  background:#21162fbb;color:var(--rice);padding:5px 8px;border-radius:6px;max-width:41%;text-align:center
+}
+#garage .cc-stable {grid-template-rows:auto 1fr auto;--gap:clamp(6px,1.9cqh,14px)}
+#garage .cc-team {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;
+  gap:var(--gap);padding:0 1px 3px
+}
+#garage #garage-content .cc-companion {
+  position:relative;min-width:0;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;
+  border:2px solid #816b89;border-radius:11px;text-align:center;
+  background:
+    radial-gradient(circle at 50% 39%,#fff4 0 27%,transparent 28%),
+    repeating-linear-gradient(126deg,#fff1 0 6px,transparent 6px 16px),
+    linear-gradient(160deg,var(--hue),color-mix(in srgb,var(--hue) 42%,#3a2149));
+  box-shadow:var(--frame)
+}
+#garage .cc-index {
+  position:absolute;left:-2px;top:-2px;background:#291d39ce;color:#fff4d6;letter-spacing:.06em;
+  padding:3px 7px 3px 5px;border-radius:0 0 8px 0;font:clamp(10px,2.5cqh,15px)/1 Anton,sans-serif
+}
+#garage .cc-portrait {container-type:size;position:relative;flex:1;min-height:39px}
+#garage .cc-portrait .cc-sprite {filter:drop-shadow(0 2px 1px #110d2485)}
+#garage .cc-companion b {
+  color:var(--rice);font-size:clamp(10px,3.28cqw,15px);line-height:1.25;
+  padding:clamp(3px,1cqh,7px) 1px;background:#221a36ee
+}
+#garage #garage-content .cc-companion[aria-pressed='true'] {
+  border-color:var(--gold);box-shadow:inset 0 0 0 1px #fff6cf,0 3px #9c571f,0 0 12px #ffc74c45
+}
+#garage .cc-companion[aria-pressed='true'] b {color:#22162d;background:var(--gold)}
+#garage .cc-story {
+  border-left:3px solid var(--chapter);padding:3px 0 3px 10px;
+  font-size:clamp(11px,3.6cqw,16px);line-height:1.42;color:#dfd0e2
+}
+#garage .cc-story b {color:var(--chapter);margin-right:6px}
+#garage .cc-story b:after {content:' ·'}
+
+/* Dye workshop. Preview at left on wide screens, above the rack on portrait. */
+#garage .cc-workshop {grid-template-rows:auto 1fr}
+#garage .cc-studio {
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:1fr auto;gap:var(--gap);padding:0 1px 4px
+}
+#garage :is(.cc-preview,.cc-banner) {
+  isolation:isolate;position:relative;overflow:hidden;
+  background:linear-gradient(125deg,#fff3,transparent 47%),
+    linear-gradient(151deg,var(--hue),color-mix(in srgb,var(--hue) 57%,#461349) 66%,#331f41);
+  border:var(--edge2);border-radius:14px;box-shadow:var(--frame)
+}
+#garage :is(.cc-preview,.cc-banner):before {
+  content:'';position:absolute;inset:0;z-index:-2;
+  background:repeating-conic-gradient(from -10deg at 50% 38%,transparent 0deg 8deg,#fff2 8.2deg 13.8deg,transparent 14deg 16deg);
+}
+#garage :is(.cc-preview,.cc-banner):after {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(#fff6 1px,transparent 1.4px) 0 0/7px 7px;
+  mask-image:linear-gradient(135deg,#000,transparent 35% 66%,#000)
+}
+#garage .cc-preview {display:flex;flex-direction:column;grid-row:1/-1}
+#garage .cc-scene {position:relative;container-type:size;flex:1;min-height:118px}
+#garage .cc-scene:before {
+  content:'';position:absolute;inset:0;margin:auto;width:min(72cqw,82cqh);aspect-ratio:1;
+  background:#fff3dc61;box-shadow:0 0 0 5px #fff2,0 0 0 8px #fff4;border-radius:50%
+}
+#garage .cc-caption {
+  display:flex;flex-direction:column;padding:clamp(12px,2.2vmin,24px);
+  background:linear-gradient(106deg,#271c39,#372440ee);gap:4px;box-shadow:0 -3px 0 var(--bk)
+}
+#garage .cc-caption small {text-transform:uppercase;letter-spacing:.045em;color:var(--hue);font-size:var(--sm)}
+#garage .cc strong {
+  display:block;font:clamp(28px,6cqh,52px)/1.2 Anton,sans-serif;text-transform:uppercase;
+  text-shadow:0 3px 0 #21142f
+}
+#garage .cc p {font-size:var(--copy);margin:0;line-height:1.5;color:#eee2ee}
+#garage .cc-dyes {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;
+  gap:var(--gap)
+}
+#garage #garage-content :is(.cc-dye,.cc-slot) {
+  position:relative;display:flex;align-items:center;
+  gap:clamp(4px,1.3cqh,11px);padding:clamp(6px,1.8cqh,18px);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--hue) 24%,#3a284c),#2f233f 82%);
+  border:2px solid color-mix(in srgb,var(--hue) 34%,#362a52);border-radius:12px;
+  box-shadow:var(--frame);color:var(--rice)
+}
+#garage #garage-content .cc-dye {
+  flex-direction:column;justify-content:center;text-align:center;isolation:isolate;overflow:hidden
+}
+#garage .cc-dye:before {
+  content:'';position:absolute;inset:0;z-index:-1;opacity:.2;
+  background:repeating-linear-gradient(128deg,transparent 0 12px,var(--hue) 12px 18px);
+  mask-image:linear-gradient(0deg,transparent 17%,#000)
+}
+#garage .cc-dye b {font-size:clamp(13px,2.2vmin,20px)}
+#garage .cc-kabuto {
+  width:min(80%,17cqh);height:auto;transform:rotate(-5deg);
+  filter:drop-shadow(0 3px 0 #1a122e8f)
+}
+#garage .cc-chips {
+  display:block;width:clamp(40px,8vmin,72px);height:clamp(6px,1.45cqh,12px);margin:7px auto 0;
+  transform:skewX(-24deg);box-shadow:0 0 0 2px var(--bk);
+  background:linear-gradient(90deg,var(--dye) 0 33%,var(--bk) 33% 37%,var(--scarf) 37% 67%,var(--bk) 67% 71%,var(--hue) 71%)
+}
+#garage #garage-content :is(.cc-slot,.cc-dye)[aria-pressed='true'] {
+  border-color:var(--gold);color:#fff5d8;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--hue) 57%,#472955),#302039 89%);
+  box-shadow:0 3px 0 #956027,inset 0 0 0 1px #fff6,0 0 14px #ffe07b2e
+}
+#garage .cc-paint {display:flex;gap:var(--gap)}
+#garage .cc-paint .cc-route {flex:none}
+#garage .cc-paint .cc-equip {font-size:14px;min-height:clamp(48px,12cqh,74px);padding:7px 6px 10px;gap:6px}
+#garage .cc-paint .cc-equip b {font-size:clamp(19px,3.2vmin,34px)}
+#garage .cc-paint .cc-equip:disabled {
+  background:#234440;box-shadow:inset 0 2px #54837e,0 3px var(--bk);color:#8df6d8;filter:none
+}
+#garage .cc-paint .cc-equip:disabled b {text-shadow:0 2px 0 #182837}
+#garage .cc-paint .cc-equip:disabled:before {opacity:.2}
+#garage .cc-paint .cc-equip svg {width:1.4em;height:1.4em}
+
+/* Race-only items. The dock remains a browsable guide, not a permanent stash. */
+#garage .cc-bag {grid-template-rows:auto 1fr auto auto}
+#garage .cc-guide {
+  display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:var(--gap);padding:0 1px 3px
+}
+#garage .cc-slots {display:grid;grid-auto-rows:1fr;gap:clamp(6px,1.6cqh,13px)}
+#garage #garage-content .cc-slot {
+  justify-content:flex-start;gap:clamp(6px,1.4cqw,20px);padding:4px clamp(6px,1.3cqw,16px)
+}
+#garage .cc-slot svg {width:clamp(29px,min(6cqw,9cqh),70px);filter:drop-shadow(0 2px 0 #201632)}
+#garage .cc-slot b {font:clamp(15px,2cqw,23px)/1.24 Anton,sans-serif;letter-spacing:.018em}
+#garage .cc-slot small {display:block;color:var(--hue);font-size:var(--sm)}
+#garage .cc-item {
+  display:grid;grid-template-rows:1fr auto;border-radius:14px;
+  background:#352843;border:var(--edge2);box-shadow:var(--frame);overflow:hidden
+}
+#garage .cc-banner {
+  display:grid;grid-template-columns:37% 1fr;align-items:center;gap:4%;padding:0 4% 0 1%;
+  border:none;border-radius:0;border-bottom:3px solid var(--bk)
+}
+#garage .cc-banner:before {background:repeating-conic-gradient(at 20% 50%,#fff3 0deg 6deg,transparent 6.1deg 15deg)}
+#garage .cc-banner small {
+  display:inline-block;color:var(--hue);background:#221934;
+  padding:4px 9px;transform:rotate(-2deg);font-size:var(--sm);text-transform:uppercase;border-radius:4px
+}
+#garage .cc-banner strong {
+  font-size:clamp(26px,min(4.65cqw,8.5cqh),55px);color:var(--rice);margin-top:6px;
+  -webkit-text-stroke:.12em var(--bk);paint-order:stroke fill;filter:drop-shadow(0 2px var(--bk))
+}
+#garage .cc-power {display:grid;place-items:center;height:100%;position:relative;container-type:size;min-height:110px}
+#garage .cc-power svg {width:min(92cqw,88cqh);height:auto;filter:drop-shadow(0 5px 0 #26174061)}
+#garage .cc-notes {padding:clamp(10px,2.5cqh,24px) clamp(12px,2.25cqw,26px)}
+#garage .cc-item p.cc-tip {
+  font-size:clamp(12px,min(2.5cqh,2.1cqw),16px);color:#ffefcd;line-height:1.45;
+  padding:8px 10px;background:#211932;border-radius:6px;margin-top:9px
+}
+#garage .cc-tip b {color:var(--gold);text-transform:uppercase;margin-right:.35em}
+#garage .cc-rules {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  color:#e2cce3;font-size:clamp(12px,min(2.45cqh,1.8cqw),16px);line-height:1.5
+}
+#garage .cc-rules b {padding:0 4px;border:1px solid #af95bc;color:var(--rice);border-radius:4px}
+#garage .cc-rules svg {width:clamp(28px,5cqh,44px);flex-shrink:0}
+#garage .cc-gear {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);padding-bottom:3px}
+#garage .cc-gear .cc-route {background:#39294c;border-color:#625273}
+
+/* Layout follows panel space rather than device class (safe areas, compact
+   portrait and browser controls all affect the effective aspect ratio). */
+@container collection (max-width:650px) and (height >= 320px) {
+  #garage .cc-studio {grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto}
+  #garage .cc-preview {grid-row:auto}
+  #garage .cc-caption {padding:9px 13px;gap:2px}
+  #garage .cc-caption strong {font-size:clamp(24px,5.6cqh,42px)}
+  #garage .cc-caption small {font-size:clamp(10px,2.65cqw,13px)}
+  #garage .cc-caption p {font-size:clamp(12px,3.45cqw,15px)}
+  #garage #garage-content .cc-dye {
+    flex-direction:row;justify-content:flex-start;text-align:left;gap:3%;
+    min-height:clamp(62px,14cqh,110px);padding:6px 4px
+  }
+  #garage .cc-kabuto {width:35%;max-height:11cqh}
+  #garage .cc-dye b {font-size:clamp(11px,3.35cqw,16px)}
+  #garage .cc-chips {margin:6px 2px 0;width:clamp(38px,13cqw,66px)}
+  #garage .cc-dye .cc-seal {width:15px;right:auto;left:4px;top:4px}
+  #garage .cc-guide {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  #garage .cc-slots {grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+  #garage #garage-content .cc-slot {justify-content:center;min-height:44px;padding:6px 2px;border-radius:9px}
+  #garage .cc-slot svg {width:min(80%,9cqh)}
+  #garage .cc-slot span {display:none}
+  #garage .cc-banner strong {font-size:clamp(25px,7.55cqw,40px)}
+  #garage .cc-power {min-height:101px}
+  #garage .cc-item p {font-size:clamp(13px,3.6cqw,16px)}
+  #garage .cc-item p.cc-tip {font-size:clamp(12px,3.35cqw,15px)}
+  #garage .cc-rules {font-size:clamp(11px,3.45cqw,14px)}
+}
+@container collection (max-width:430px) {
+  #garage .cc-head h1 {font-size:clamp(22px,6.8cqw,29px)}
+  #garage .cc-head:before {margin:0 3px}
+  #garage .cc button.cc-route {gap:5px;padding:5px 7px;min-height:38px}
+  #garage .cc-route svg:first-child {width:1.63em;height:1.63em}
+  #garage .cc-gear .cc-route {font-size:clamp(10px,3.4cqw,13px)}
+  #garage .cc-route .cc-arrow {width:8px}
+  #garage .cc-current,#garage .cc-total {font-size:clamp(10px,3.1cqw,12px)}
+  #garage .cc-current b {margin-left:2px}
+  #garage #garage-content .cc-companion {border-radius:8px}
+  #garage .cc-companion b {font-size:clamp(9px,3.15cqw,13px)}
+  #garage .cc-index {font-size:10px;padding:3px 6px 3px 5px}
+  #garage .cc-story {font-size:clamp(11px,3.45cqw,14px);padding:0 0 0 8px}
+}
+@container collection (max-width:650px) and (max-height:465px) and (min-height:320px) {
+  #garage .cc-preview {display:grid;grid-template-columns:46% 1fr}
+  #garage .cc-caption {justify-content:center;padding:9px;box-shadow:none}
+  #garage .cc-scene {min-height:108px}
+  #garage .cc-dye b {font-size:11px}
+  #garage .cc-banner {padding-top:6px;padding-bottom:6px}
+  #garage .cc-power {min-height:76px}
+  #garage .cc-slots {position:sticky;top:0;background:#2e2141;z-index:2}
+  #garage .cc-notes {padding:9px}
+  #garage .cc-item p.cc-tip {margin-top:6px;padding:6px 8px}
+}
+@container collection (max-height:410px) and (min-width:651px) {
+  #garage .cc {--gap:9px}
+  #garage .cc-scene {min-height:110px}
+  #garage .cc-caption {padding:9px 12px;gap:1px}
+  #garage .cc-caption strong {font-size:26px}
+  #garage .cc-paint .cc-equip {min-height:42px}
+  #garage .cc-paint .cc-equip b {font-size:20px}
+  #garage .cc-kabuto {width:clamp(40px,14cqh,72px)}
+  #garage .cc-slot small {display:none}
+  #garage .cc-power {min-height:82px}
+  #garage .cc-banner strong {font-size:clamp(23px,3.6cqw,35px)}
+  #garage .cc-notes {padding:8px 11px}
+  #garage .cc-item p.cc-tip {margin-top:6px;padding:5px 7px}
+}
+@container collection (max-height:319px) {
+  #garage .cc {--gap:7px}
+  #garage .cc-head h1 {font-size:21px}
+  #garage .cc button.cc-route {min-height:34px;padding:3px 6px;font-size:11px}
+  #garage .cc-portrait {min-height:34px}
+  #garage .cc-companion b {padding:2px}
+  #garage .cc-story {font-size:11px}
+  #garage .cc-studio {grid-template-columns:47% minmax(0,1fr)}
+  #garage .cc-scene {min-height:76px}
+  #garage .cc-caption {padding:6px 8px;gap:1px}
+  #garage .cc-caption small {font-size:10px}
+  #garage .cc-caption strong {font-size:20px}
+  #garage .cc-caption p,#garage .cc-item p {font-size:12px;line-height:1.4}
+  #garage .cc-paint .cc-equip {min-height:37px}
+  #garage .cc-paint .cc-equip b {font-size:17px}
+  #garage #garage-content .cc-dye {
+    flex-direction:row;justify-content:flex-start;text-align:left;min-height:46px;padding:4px
+  }
+  #garage .cc-kabuto {width:30%;max-height:42px}
+  #garage .cc-dye b {font-size:11px}
+  #garage .cc-dye .cc-seal {width:14px;right:auto;left:3px}
+  #garage .cc-chips {margin:4px 1px 0}
+  #garage .cc-slot small {display:none}
+  #garage .cc-slot b {font-size:14px}
+  #garage .cc-banner strong {font-size:22px}
+  #garage .cc-power {min-height:75px}
+  #garage .cc-notes {padding:8px}
+  #garage .cc-item p.cc-tip {margin-top:5px;padding:5px 7px;line-height:1.4}
+  #garage .cc-rules {font-size:11px}
+}
+@media (orientation:landscape) and (max-height:530px) {
+  #garage[data-page='mounts'] .garage-panel {width:50%}
+  #garage[data-page='mounts'] .stage-tag strong {font-size:18px}
+  #garage[data-page='mounts'] .stage-tag small {font-size:10px}
+  #garage[data-page='mounts'] .stage-sample {font-size:10px;padding:3px 4px}
+}
+#garage[data-motion='full'] .cc-portrait .cc-sprite {transition:transform .2s}
+#garage[data-motion='full'] .cc-companion:hover .cc-sprite {transform:scale(1.06) rotate(-3deg)}
+#garage[data-motion='full'] :is(.cc-power svg,.cc-scene .cc-sprite) {
+  animation:cc-arrive .31s cubic-bezier(.19,.8,.32,1.16) both,cc-hover 4.3s ease-in-out .4s infinite
+}
+@keyframes cc-arrive {from {opacity:.25;scale:.82;rotate:-6deg}to {opacity:1;scale:1;rotate:0deg}}
+@keyframes cc-hover {0%,100% {translate:0 0}50% {translate:0 -3px}}
+@container collection (max-height:249px) {
+  #garage #garage-content .cc-companion {flex-direction:row;min-height:42px}
+  #garage .cc-companion .cc-index {display:none}
+  #garage .cc-companion .cc-portrait {flex:0 0 41%;min-width:0}
+  #garage .cc-companion b {
+    flex:1;display:grid;place-items:center;line-height:1.16;
+    font-size:clamp(9px,2.85cqw,12px);padding:2px;overflow-wrap:anywhere
+  }
+  #garage .cc-companion .cc-seal {right:auto;left:1px;top:1px;width:12px}
+  #garage .cc-guide {grid-template-columns:33% minmax(0,1fr)}
+  #garage .cc-slots {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #garage #garage-content .cc-slot {gap:5px;padding:4px;min-height:44px}
+  #garage #garage-content .cc-slot:last-child {grid-column:1/-1;justify-content:center}
+  #garage .cc-slot b {font-size:clamp(12px,1.9cqw,16px)}
+  #garage .cc-banner {grid-template-columns:28% 1fr}
+  #garage .cc-power {min-height:68px}
+}
