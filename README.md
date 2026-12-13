@@ -171,3 +171,9 @@ Vẽ lại hàng dừa ven biển, bổ sung bàng nhiều tầng tán và phư�
 ## Đảo Khủng Long: bộ mẫu Blender mới
 
 T‑Rex, thảm thực vật tiền sử, hóa thạch, núi lửa và đạo cụ đua đều có mẫu mới. Bố cục, đường chạy và luật đua cũ giữ nguyên. Xem [nguồn và cách tích hợp](models/dino-v1/README.md).
+
+## Sảnh chính (Ga ra tay đua)
+
+- Trang chủ mở thẳng vào ga ra. Chọn **Đua thường** để xem 5 đường đua, rồi **Xuất phát** mới chuẩn bị cảnh đường đua. Link `?map=dino` chọn sẵn Đảo Khủng Long nhưng vẫn chờ người chơi xuất phát.
+- **Túi đồ** trang bị thú cưỡi và có hướng dẫn vật phẩm nhặt trong trận. **Skin** thử màu trên mô hình; chỉ **Trang bị** mới lưu và áp dụng màu vào đường đua. **Hồ sơ** đọc kỷ lục cá nhân đã lưu của mỗi map. Cài đặt và trang bị lưu trên từng trình duyệt, không cần tài khoản.
+- Nếu trình duyệt không có WebGL 2, sảnh và các nút vẫn dùng được với ảnh mẫu, nhưng đua 3D cần WebGL 2.

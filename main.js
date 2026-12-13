@@ -16,6 +16,10 @@ import './presentation.css'
 import './powers.css'
 import './handling.css'
 import './islands.css'
+import './lobby.css'
+import { garage } from './lobby.js'
+import { profileStore, qualityRatio, skins, timeLabel } from './lobby-profile.js'
+import { showroom, paintLivery, clearMountDye } from './lobby-stage.js'
 import {
   launchWindow,
   tiers,
@@ -44,8 +48,6 @@ import {
   circuit,
   egypt,
   courseId,
-  blenderArt,
-  dinoArtCount,
   valley,
   camera,
   V,
@@ -63,7 +65,7 @@ import {
   STUN,
   TAKEOFF,
   LANDING,
-  init,
+  initModels,
   updateWorld,
   parcels,
   pads,
@@ -73,70 +75,103 @@ import {
   blossom,
 } from './world.js'
 const $ = (id) => document.getElementById(id)
-function fail(message) {
-  $('loading').className = 'error'
-  $('loading').textContent = message
-}
-if (!$('game').getContext('webgl2', { alpha: true, antialias: true })) {
-  fail('Hãy bật tăng tốc đồ họa và mở game trong trình duyệt hỗ trợ WebGL 2.')
-  throw Error('WebGL 2 unavailable')
-}
-const renderer = new T.WebGLRenderer({
-  canvas: $('game'),
-  alpha: true,
-  antialias: true,
-})
-const clamp = T.MathUtils.clamp,
-  mix = T.MathUtils.lerp
+const clamp = T.MathUtils.clamp, mix = T.MathUtils.lerp
+const prefs = profileStore()
+const reduced = { get matches() { return prefs.value.motion || matchMedia('(prefers-reduced-motion: reduce)').matches } }
+const link = new URLSearchParams(location.search)
+const queryMap = ids.includes(link.get('map')) ? link.get('map') : null
+if (/^[0-8]$/.test(link.get('mount') || '')) prefs.set({mount:Number(link.get('mount'))})
+let renderer, models, lineup, stage, state = 'lobby', firstRequest, frameId, lobbyVolume
+let desiredSkin = skins[prefs.value.skin]
+let raceHandler = id => new Promise((resolve,reject) => { firstRequest({id,resolve,reject}) })
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, 1920 / innerWidth))
-  renderer.setSize(innerWidth, innerHeight)
-  camera.aspect = innerWidth / innerHeight
+  if (!renderer || state === 'lobby') return
+  renderer.setPixelRatio(qualityRatio(prefs.value.graphics,devicePixelRatio,innerWidth))
+  renderer.setSize(innerWidth,innerHeight,false)
+  camera.aspect=innerWidth/innerHeight
   camera.updateProjectionMatrix()
 }
-resize()
-const queryMap = new URLSearchParams(location.search).get('map')
-// The isolated playtest opens directly on the new course; older courses remain selectable.
-const initialMap = ids.includes(queryMap) ? queryMap : 'danang'
-async function boot() {
-  const loader = $('loading')
-  const panel = loader.firstElementChild
-  while (true) {
-    try {
-      await init(initialMap)
-      return
-    } catch (error) {
-      console.error(error)
-      fail('Không thể mở dữ liệu trò chơi. Kiểm tra kết nối và thử lại.')
-      const retry = document.createElement('button')
-      retry.textContent = 'THỬ LẠI'
-      loader.append(retry)
-      await new Promise((resolve) => (retry.onclick = resolve))
-      loader.classList.remove('error')
-      loader.replaceChildren(panel)
-      progress(0, 'Đang khởi động')
+function updateLoadout(p,skin) {
+  desiredSkin = skin
+  if (!lineup) return
+  const player = lineup[0], previous = player.kind
+  if (previous!==p.mount) {
+    clearMountDye(player)
+    swapMounts(player,lineup.find(r=>r.kind===p.mount))
+  }
+  paintLivery(player,skin)
+}
+const lobby = garage(prefs,{
+  course:queryMap,
+  inventory:location.hash==='#mounts',
+  start(id) { audio(); return raceHandler(id) },
+  update(p,skin) {
+    if(lobbyVolume!==p.volume) { lobbyVolume=p.volume; setVolume(p.volume/100) }
+    document.body.dataset.throttle=p.throttle?'on':'off'
+    updateLoadout(p,skin); resize()
+  },
+})
+function beginPreview() {
+  if (!stage || frameId) return
+  stage.open()
+  const render = (now) => {
+    if (state !== 'lobby') { frameId=undefined; return }
+    if (stage.draw(now,lobby.angle)) lobby.preview(true)
+    frameId=requestAnimationFrame(render)
+  }
+  frameId=requestAnimationFrame(render)
+}
+function leavePreview() {
+  if (frameId) cancelAnimationFrame(frameId)
+  frameId=undefined
+  stage?.close()
+}
+function prepareModels() {
+  return models ??= (async () => {
+    if (!renderer) {
+      const canvas=$('game')
+      if (!canvas.getContext('webgl2', {alpha:true,antialias:true})) throw Error('Thiết bị hoặc trình duyệt này chưa hỗ trợ WebGL 2 để đua.')
+      renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
     }
+    await initModels()
+    lineup=Array.from({length:9},(_,i)=>({i,...rider(i)}))
+    updateLoadout(prefs.value,desiredSkin)
+    stage=showroom(renderer,lineup[0],lobby.model,()=>reduced.matches,rideHeight)
+    if (state==='lobby') beginPreview()
+  })().catch(error=>{models=undefined;throw error})
+}
+const waitRace=()=>new Promise(resolve=>{
+  firstRequest=resolve
+})
+let pending=waitRace()
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if (state==='lobby') prepareModels().catch(()=>lobby.preview(false))
+}))
+let openingRequest
+while (true) {
+  openingRequest=await pending
+  $('loading').hidden=false
+  try {
+    await prepareModels()
+    progress(84,'Đang dựng '+courses[openingRequest.id].name)
+    activate(await getCourse(openingRequest.id))
+    leavePreview()
+    break
+  } catch(error) {
+    console.warn(error)
+    pending=waitRace()
+    $('loading').hidden=true
+    openingRequest.reject(new Error(error?.message?.includes('WebGL') ? error.message : 'Chưa thể tải đường đua. Kiểm tra kết nối và thử lại.'))
   }
 }
-await boot()
-progress(93, 'Đang chuẩn bị vạch xuất phát')
 let requestId = 0,
   switching = false
 function syncCourse() {
   document.body.classList.toggle('egypt', egypt)
   document.body.dataset.course = courseId
   document.title = courses[courseId].name + ' • Sakura Sky Cup'
-  if(courseId==='danang') {
-    $('danang').querySelector('small').textContent = blenderArt
-      ? `1.800 m · BLENDER V${blenderArt}`
-      : '1.800 m · ĐỒ HỌA DỰ PHÒNG'
-  }
-  if(courseId==='dino') $('dino').querySelector('small').textContent = dinoArtCount===4
-    ? '2.120 m · BLENDER TỐI ƯU' : dinoArtCount ? '2.120 m · ĐỒ HỌA HỖN HỢP' : '2.120 m · ĐỒ HỌA CŨ'
-  for (const id of ids) {
-    $(id).setAttribute('aria-pressed', String(courseId === id))
-    $('to-' + id).hidden = id === courseId
-  }
+  for (const id of ids) $('to-' + id).hidden = id === courseId
+
 }
 syncCourse()
 function rememberSelection() {
@@ -151,7 +186,7 @@ function rememberSelection() {
 }
 function busy(id) {
   switching = !!id
-  for (const key of [...ids, ...ids.map((key) => 'to-' + key)])
+  for (const key of ids.map((key) => 'to-' + key))
     $(key).setAttribute('aria-busy', String(key === id))
   $('startShow').disabled = $('pickRide').disabled = switching
   $('reset').disabled =
@@ -167,7 +202,7 @@ async function chooseCourse(id) {
   $('mapHint').hidden = true
   if (target === courseId) {
     busy(null)
-    return
+    return true
   }
   busy(id)
   try {
@@ -182,13 +217,13 @@ async function chooseCourse(id) {
     lines.visible = petals.visible = false
     opening.restart()
     draw()
-    scheduleWarm()
-    pop($(courseId))
+    pop($('startShow'))
     $('game').animate([{ opacity: 0.76 }, { opacity: 1 }], {
       duration: 175,
       easing: 'ease-out',
     })
     note(egypt ? 392 : 523, 0.2, 0.13)
+    return true
   } catch (error) {
     console.error(error)
     if (token === requestId) {
@@ -199,7 +234,7 @@ async function chooseCourse(id) {
     if (token === requestId) busy(null)
   }
 }
-for (const id of [...ids, ...ids.map((key) => 'to-' + key)])
+for (const id of ids.map((key) => 'to-' + key))
   $(id).onclick = () => chooseCourse(id)
 const names = ['HAYATE', 'KITSUNE', 'KABUTO', 'RYU', 'TANUKI', 'KOI'],
   colors = ['#fff1c9', '#ff973c', '#8872f5', '#32d2ae', '#f4579a', '#51c5ec']
@@ -210,12 +245,11 @@ const racers = names.map((name, i) => {
     '<b></b><canvas class="flower" width="44" height="44"></canvas>' + name
   blossom(row.children[1].getContext('2d'), 22, 22, 21, colors[i])
   $('board').append(row)
-  return { name, i, row, ...rider(i) }
+  return Object.assign(lineup[i], { name, row })
 })
 const me = racers[0],
   map = $('map').getContext('2d')
-let state,
-  prevState,
+let prevState,
   clock,
   time = 0,
   speed,
@@ -242,7 +276,6 @@ function clearInput() {
 const drive = initialDrive(),
   tracks = createTrails(racers),
   dashboard = driveHud()
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const opening = makeOpening(renderer, racers)
 const reel = recorder(racers)
 const powers = createPowers(racers, announce),
@@ -266,6 +299,7 @@ function mode(next) {
     for (const r of racers) r.shadow.scale.set(0.97, 1.16, 1)
   }
   document.body.dataset.mode = next
+  if(next==='ready') resize()
   $('film').hidden = !['intro', 'finishShot'].includes(next)
   $('player').hidden = next !== 'replay'
   $('results').hidden = next !== 'awards'
@@ -290,6 +324,11 @@ function setLamps(num) {
 }
 function startIntro() {
   audio()
+  if (!prefs.value.cinematic) {
+    autoGas = true
+    countdown()
+    return
+  }
   mode('intro')
   opening.restart()
   stageClock = 0
@@ -355,16 +394,7 @@ function reset() {
   $('notice').textContent = ''
 }
 reset()
-const format = (t) => {
-  let ticks = Math.floor(t * 100)
-  return (
-    Math.floor(ticks / 6000) +
-    ':' +
-    String(Math.floor(ticks / 100) % 60).padStart(2, '0') +
-    '.' +
-    String(ticks % 100).padStart(2, '0')
-  )
-}
+const format = timeLabel
 function standings() {
   let sorted = [...racers].sort((a, b) =>
     a.finish && b.finish ? a.finish - b.finish : b.d - a.d,
@@ -716,12 +746,13 @@ function draw(view) {
   }
 }
 onresize = () => {
+  if (state === 'lobby') return
   resize()
   if (post?.active()) post.tick(0)
   else if (state === 'gallery') gallery.tick(0)
   else draw()
 }
-import { audio, note, chord, music, mute } from './audio.js'
+import { audio, note, chord, music, mute, setVolume } from './audio.js'
 function announce(msg, len = 1.06) {
   $('notice').textContent = msg
   noticeTime = len
@@ -799,7 +830,7 @@ function press(k) {
     if (k === 'Escape') $('itemHelp').close()
     return
   }
-  if (switching) return
+  if (switching || state === 'lobby') return
   if (state === 'gallery') {
     gallery.key(k)
     return
@@ -858,6 +889,7 @@ function press(k) {
   }
 }
 addEventListener('keydown', (e) => {
+  if (state === 'lobby') return
   if (e.code === 'Escape' || e.code === 'Space' || e.code.startsWith('Arrow'))
     e.preventDefault()
   if (
@@ -937,12 +969,7 @@ function finish() {
   const order = [...racers].sort(
     (a, b) => (a.finish ?? Infinity) - (b.finish ?? Infinity) || b.d - a.d,
   )
-  const key = courses[courseId].record
-  let best = me.finish
-  try {
-    best = Math.min(best, Number(localStorage.getItem(key)) || Infinity)
-    localStorage.setItem(key, best)
-  } catch {}
+  const best = prefs.record(courses[courseId].record, me.finish) ?? me.finish
   post.finish(order, reel.seal(), best)
 }
 function paintTake(s, view) {
@@ -1060,7 +1087,7 @@ function movePlayer(dt) {
   if (me.stun > 0)
     $('notice').textContent =
       (valley?.hitLabel || 'CHOÁNG') + '  ' + me.stun.toFixed(1) + ' s'
-  const gas = down('KeyW', 'ArrowUp', 'TouchSlide') || (autoGas && clock < 1.8),
+  const gas = down('KeyW', 'ArrowUp', 'TouchSlide') || prefs.value.throttle || (autoGas && clock < 1.8),
     brake = down('KeyS', 'ArrowDown')
   const axis =
     me.stun > 0
@@ -1368,13 +1395,13 @@ function effects() {
   }
 }
 let returnState
-const stable = [...racers, ...[6, 7, 8].map((i) => ({ i, ...rider(i) }))]
+const stable = lineup
 post = film(
   renderer,
   stable,
   mode,
   paintTake,
-  reset,
+  returnToGarage,
   () => {
     reset()
     autoGas = true
@@ -1382,14 +1409,10 @@ post = film(
   },
   format,
 )
-const chosenKind = Number(new URLSearchParams(location.search).get('mount'))
-if (stable[chosenKind] && chosenKind) {
-  swapMounts(me, stable[chosenKind])
-  mode('ready')
-}
 const gallery = createGallery(renderer, stable, (chosen) => {
   if (chosen) {
-    swapMounts(me, chosen)
+    prefs.set({mount:chosen.kind})
+    updateLoadout(prefs.value,skins[prefs.value.skin])
     rememberSelection()
   }
   mode(returnState)
@@ -1410,43 +1433,50 @@ function showGallery() {
   gallery.open()
 }
 $('galleryButton').onclick = showGallery
-if (location.hash === '#mounts') showGallery()
-addEventListener('hashchange', () => {
-  if (location.hash === '#mounts') showGallery()
-})
-// Show the selected mount on the very first frame. Other tracks are
-// prepared after paint, off the active scene graph, with no new requests.
-progress(96, 'Đang dựng khung hình đầu tiên')
-await new Promise((done) => requestAnimationFrame(done))
-if (state === 'gallery') gallery.tick(0)
-else draw()
-progress(100, 'Sẵn sàng')
-await new Promise((done) => requestAnimationFrame(done))
-$('loading').remove()
-// Build one course per idle slot. Each map shares the cached model library.
-const waiting = ids.filter((id) => id !== initialMap)
-function warmOtherCourse() {
-  if (!waiting.length || state !== 'ready' || switching) return
-  const id = waiting.shift()
-  getCourse(id, true)
-    .then((track) => {
-      if (state === 'ready' && !switching)
-        renderer.initTexture(track.sky.material.map)
-    })
-    .catch((error) => console.warn('Background course preparation', error))
-    .finally(scheduleWarm)
+function returnToGarage() {
+  if (switching) return
+  clearInput()
+  $('menu').close()
+  reset()
+  mode('lobby')
+  const url=new URL(location.href)
+  url.searchParams.delete('map')
+  url.searchParams.delete('mount')
+  url.hash=''
+  try { history.replaceState(history.state,'',url.href) } catch {}
+  document.title='Sakura Sky Cup • Ga ra tay đua'
+  lobby.show(courseId)
+  beginPreview()
 }
-function scheduleWarm() {
-  if (!waiting.length) return
-  if ('requestIdleCallback' in window)
-    requestIdleCallback(warmOtherCourse, { timeout: 1080 })
-  else setTimeout(warmOtherCourse, 200)
+$('garageReturn').onclick=$('pauseLobby').onclick=returnToGarage
+raceHandler=async id=>{
+  $('loading').hidden=false
+  try {
+    progress(84,'Đang dựng '+courses[id].name)
+    const track=await getCourse(id)
+    leavePreview()
+    activate(track)
+    reset()
+    syncCourse()
+    petals.material.color.set(courses[id].color)
+    lines.visible=petals.visible=false
+    rememberSelection()
+    startIntro()
+  } catch(error) {
+    console.warn(error)
+    throw Error('Chưa thể tải đường đua. Kiểm tra kết nối và thử lại.')
+  } finally { $('loading').hidden=true }
 }
-scheduleWarm()
+rememberSelection()
+startIntro()
+progress(100,'Sẵn sàng')
+$('loading').hidden=true
+openingRequest.resolve()
 let last = performance.now()
 function loop(now) {
   let dt = Math.min(0.16, (now - last) * 0.001)
   last = now
+  if (state === 'lobby') { requestAnimationFrame(loop); return }
   if (post.active()) post.tick(dt)
   else if (state === 'gallery') gallery.tick(dt)
   else if (state === 'intro') {

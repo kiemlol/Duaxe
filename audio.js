@@ -2,6 +2,7 @@ let ctx,
   master,
   wind,
   enabled = true,
+  volume = 0.8,
   beat = 0,
   next = 0
 export function audio() {
@@ -10,7 +11,7 @@ export function audio() {
     if (!ac) return
     ctx = new ac()
     master = ctx.createGain()
-    master.gain.value = enabled ? 0.34 : 0
+    master.gain.value = enabled ? 0.34 * volume : 0
     master.connect(ctx.destination)
     let noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate),
       data = noise.getChannelData(0)
@@ -27,11 +28,16 @@ export function audio() {
   }
   if (ctx.state === 'suspended') ctx.resume()
 }
+export function setVolume(value) {
+  volume = Math.min(1, Math.max(0, value))
+  if (volume > 0) enabled = true
+  if (ctx) master.gain.setTargetAtTime(enabled ? 0.34 * volume : 0,ctx.currentTime,0.018)
+}
 export function mute() {
   audio()
   enabled = !enabled
   if (ctx)
-    master.gain.setTargetAtTime(enabled ? 0.34 : 0, ctx.currentTime, 0.018)
+    master.gain.setTargetAtTime(enabled ? 0.34 * volume : 0, ctx.currentTime, 0.018)
   return enabled
 }
 export function note(

@@ -305,7 +305,7 @@ async function loadModels(buffer) {
   return file
 }
 
-export async function init(id) {
+export async function initModels() {
   const fonts = Promise.all([
     document.fonts.load('161px Anton', 'SAKURA XUẤT PHÁT'),
     document.fonts.load('800 69px "Be Vietnam Pro"', 'ĐÀ NẴNG CẦU RỒNG MỸ KHÊ SƠN TRÀ SÔNG HÀN'),
@@ -322,8 +322,6 @@ export async function init(id) {
     fonts,
   ])
   loadMounts(shared)
-  progress(84, 'Đang dựng ' + courses[id].name)
-  activate(await getCourse(id))
 }
 export function getCourse(id, background = false) {
   if (!tracks.has(id)) {

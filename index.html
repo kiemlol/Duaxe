@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <link rel="icon" href="./public/icon.svg" />
-    <title>Sakura Sky Cup</title>
+    <title>Sakura Sky Cup • Ga ra tay đua</title>
   </head>
-  <body>
+  <body data-mode="lobby">
     <canvas id="game"></canvas>
     <div id="inkScreen" hidden></div>
     <div id="warpScreen" hidden></div>
@@ -72,7 +72,7 @@
         <div></div>
         <button data-key="Space">✦</button
         ><button id="slideKey" data-key="ShiftLeft">DRIFT</button
-        ><button data-key="KeyW">GAS</button>
+        ><button id="touchBrake" data-key="KeyS">PHANH</button><button data-key="KeyW">GAS</button>
       </div>
       <div id="cast" hidden></div>
       <div id="warning" hidden></div>
@@ -80,213 +80,46 @@
       <div id="response" hidden><b></b><i></i></div>
     </div>
     <div id="mapHint" role="status" hidden></div>
+    <main id="garage" aria-label="Sảnh chính">
+      <header class="garage-head">
+        <div class="garage-brand"><span class="garage-mark" aria-hidden="true">✿</span><div><strong>SAKURA <em>SKY CUP</em></strong><small>GA RA TAY ĐUA</small></div></div>
+        <div class="garage-id"><span class="garage-online" aria-hidden="true"></span> HỒ SƠ NỘI BỘ <b>HAYATE</b></div>
+        <button class="garage-settings" type="button" data-garage-tab="settings" aria-label="Cài đặt">⚙ <span>Cài đặt</span></button>
+      </header>
+      <div class="garage-layout">
+        <div id="garage-stage">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="stage-kanji" aria-hidden="true">桜</div>
+          <div class="stage-top"><div>01 <i></i> KHU TRƯNG BÀY</div><span>SKY GARAGE / SSC</span></div>
+          <div class="stage-plinth" aria-hidden="true"><i></i></div>
+          <div id="garage-model" aria-label="Mô hình tay đua. Kéo để xoay." role="img"><img id="garage-poster" alt="Hayate cưỡi hạc đỉnh đỏ"></div>
+          <div class="stage-tag"><span>ĐANG TRANG BỊ</span><strong id="garage-mount">Hạc đỉnh đỏ</strong><small id="garage-equipped">SAKURA GỐC</small></div>
+          <span class="stage-orbit" aria-hidden="true">↔ <span>KÉO ĐỂ XOAY</span></span><span class="stage-sample">ẢNH MẪU</span>
+        </div>
+        <div class="garage-panel">
+          <div class="garage-panel-top">
+            <button type="button" id="garage-back" hidden>‹ Sảnh chính</button>
+            <span id="garage-kicker">TRUNG TÂM ĐIỀU PHỐI</span>
+            <span class="garage-panel-index" aria-hidden="true">SSC / 01</span>
+          </div>
+          <div id="garage-content" class="garage-content" aria-label="Chức năng sảnh"></div>
+          <div id="garage-status" class="garage-status" role="status" hidden></div>
+        </div>
+      </div>
+      <footer class="garage-footer" aria-label="Chức năng sảnh">
+        <button type="button" data-garage-tab="home"><span aria-hidden="true">⌂</span>Sảnh</button>
+        <button type="button" data-garage-tab="inventory"><span aria-hidden="true">▣</span>Túi đồ</button>
+        <button type="button" data-garage-tab="skins"><span aria-hidden="true">✧</span>Skin</button>
+        <button type="button" data-garage-tab="profile"><span aria-hidden="true">◈</span>Hồ sơ</button>
+        <small>SAKURA RACING DIVISION</small>
+      </footer>
+    </main>
     <div id="home">
       <div id="launchPanel">
-        <svg
-          id="logo"
-          viewBox="0 0 520 297"
-          role="img"
-          aria-label="Sakura Sky Cup"
-        >
-          <defs>
-            <linearGradient id="yellow" x1="0" x2="0" y1="0" y2="1">
-              <stop stop-color="#fff6a4" />
-              <stop offset=".52" stop-color="#ffcf38" />
-              <stop offset="1" stop-color="#ff9115" />
-            </linearGradient>
-            <pattern
-              id="checks"
-              width="26"
-              height="26"
-              patternUnits="userSpaceOnUse"
-              patternTransform="skewX(-17)"
-            >
-              <path fill="#fff7d7" d="M0 0h13v13H0zM13 13h13v13H13z" />
-              <path fill="#1d162c" d="M13 0h13v13H13zM0 13h13v13H0z" />
-            </pattern>
-            <g id="petals">
-              <path id="petal" d="M-3 0Q-30-25-10-40L0-32 10-40Q30-25 3 0Z" />
-              <use href="#petal" transform="rotate(72)" />
-              <use href="#petal" transform="rotate(144)" />
-              <use href="#petal" transform="rotate(216)" />
-              <use href="#petal" transform="rotate(288)" />
-              <circle r="7" fill="#ffcb37" />
-            </g>
-            <g
-              id="title"
-              font-family="Anton"
-              text-anchor="middle"
-              stroke-linejoin="round"
-              transform="skewX(-10)"
-            >
-              <text
-                x="289"
-                y="143"
-                textLength="380"
-                lengthAdjust="spacingAndGlyphs"
-                font-size="114"
-              >
-                SAKURA
-              </text>
-              <text
-                x="274"
-                y="250"
-                textLength="389"
-                lengthAdjust="spacingAndGlyphs"
-                font-size="119"
-              >
-                SKY CUP
-              </text>
-            </g>
-          </defs>
-          <g transform="rotate(-6 260 145)">
-            <path
-              d="M4 76L472 69 440 242 19 233 41 212 5 184 65 182 26 152 103 157Z"
-              fill="#1b142a"
-              stroke="#1b142a"
-              stroke-width="9"
-            />
-            <path d="M8 75L141 75 87 134 24 109 75 110Z" fill="#fffcdb" />
-            <path
-              fill="url(#checks)"
-              d="M319 238L497 137 462 234 358 250ZM4 189H139L139 236 50 226Z"
-            />
-            <path
-              d="M35 252H442L397 267H123Z"
-              fill="#ec352a"
-              stroke="#1b142a"
-              stroke-width="6"
-            />
-            <use
-              href="#title"
-              stroke="#171326"
-              stroke-width="24"
-              transform="translate(-4 9)"
-            />
-            <use href="#title" stroke="#171326" stroke-width="22" />
-            <use
-              href="#title"
-              stroke="#c42b2c"
-              stroke-width="10"
-              transform="translate(-1 4)"
-            />
-            <use
-              href="#title"
-              stroke="#211327"
-              stroke-width="6"
-              fill="#fff5d1"
-            />
-            <g transform="skewX(-10)" font-family="Anton" text-anchor="middle">
-              <text
-                x="289"
-                y="143"
-                textLength="380"
-                lengthAdjust="spacingAndGlyphs"
-                font-size="114"
-                fill="#fff5d6"
-              >
-                SAKURA
-              </text>
-              <text
-                x="274"
-                y="250"
-                textLength="389"
-                lengthAdjust="spacingAndGlyphs"
-                font-size="119"
-                fill="url(#yellow)"
-              >
-                SKY CUP
-              </text>
-            </g>
-            <g transform="translate(459 63) rotate(22)">
-              <use
-                href="#petals"
-                fill="#ff839a"
-                stroke="#1b142a"
-                stroke-width="8"
-              />
-              <use href="#petals" fill="#ff839a" />
-            </g>
-            <path
-              d="M74 24L79 45 97 51 79 56 73 77 68 57 48 51 68 46ZM442 205L446 222 464 228 446 232 442 252 436 232 420 228 436 222Z"
-              fill="#fffcee"
-              stroke="#21162b"
-              stroke-width="4"
-            />
-          </g>
-        </svg>
-        <div id="courses">
-          <button id="japan">
-            <svg viewBox="0 0 64 58" aria-hidden="true">
-              <circle cx="28" cy="29" r="24" fill="#ee5041" />
-              <path
-                d="M4 10Q32 17 60 10L58 17 48 19 48 24H55V29H48L51 55H43L41 29H23L21 55H13L16 29H9V24H16V19L6 17ZM23 19V24H41V19Z"
-                fill="#19162b"
-                fill-rule="evenodd"
-              />
-            </svg>
-            <span>NHẬT BẢN<small>1.600 m</small></span>
-          </button>
-          <button id="egypt">
-            <svg viewBox="0 0 64 58" aria-hidden="true">
-              <circle cx="34" cy="25" r="22" fill="#ff8d2a" />
-              <path d="M3 49L26 13 50 49ZM33 49L47 24 62 49Z" fill="#1e2137" />
-              <path d="M26 13L31 49H3ZM47 24L55 49H51L41 34Z" fill="#dc7430" />
-            </svg>
-            <span>AI CẬP<small>2.000 m</small></span>
-          </button>
-          <button id="pirate">
-            <svg viewBox="0 0 64 58" aria-hidden="true">
-              <circle cx="29" cy="29" r="24" fill="#1dcab4" />
-              <path
-                fill="#19162b"
-                d="M7 36H59L48 51H17Z M29 36V4H33V36 M27 8Q14 19 7 30H27Z M35 6Q47 13 54 31H35Z"
-              />
-              <path fill="#db3125" d="M31 3L52 8L31 12Z" /></svg
-            ><span>VỊNH HẢI TẶC<small>1.840 m</small></span>
-          </button>
-          <button id="dino">
-            <svg viewBox="0 0 64 58" aria-hidden="true">
-              <circle cx="31" cy="29" r="24" fill="#85be4c" />
-              <path
-                d="M8 50L15 20L29 7L50 9L62 27L56 34L35 29L37 36L55 41L48 46L28 40L25 50Z"
-                fill="#18182b"
-              />
-              <path d="M29 16L39 19L34 23Z" fill="#ff9f16" />
-              <path d="M40 30L44 36L46 31L49 37L51 32Z" fill="white" /></svg
-            ><span>ĐẢO KHỦNG LONG<small>2.120 m</small></span>
-          </button>
-          <button id="danang">
-            <svg viewBox="0 0 64 58" aria-hidden="true">
-              <circle cx="32" cy="29" r="24" fill="#208caa" />
-              <path d="M4 43H60M11 44V53M53 44V53" stroke="#f9edde" stroke-width="3" />
-              <path d="M6 39C13 18 24 46 31 27S43 41 50 19L58 19L63 28L55 31L50 27" fill="none" stroke="#ffca58" stroke-width="5" stroke-linejoin="round" />
-              <circle cx="56" cy="23" r="1.5" fill="#211a31" />
-            </svg>
-            <span>ĐÀ NẴNG · SÔNG HÀN<small>1.800 m</small></span>
-          </button>
-        </div>
-        <button id="startShow">
-          <svg viewBox="0 0 42 36" aria-hidden="true">
-            <path d="M8 2L2 34" stroke="#fff1cf" stroke-width="4" />
-            <path
-              d="M11 4H40L36 26H7Z"
-              fill="url(#checks)"
-              transform="scale(.55) translate(10 2) scale(1.72)"
-            /></svg
-          >XUẤT PHÁT<b>❯❯</b>
-        </button>
+        <button id="garageReturn">‹ SẢNH CHÍNH</button>
+        <button id="pickRide"><span id="rideTitle"></span></button>
+        <button id="startShow">XUẤT PHÁT ❯❯</button>
       </div>
-      <button id="pickRide">
-        <svg viewBox="0 0 30 28">
-          <path
-            d="M2 8H24L18 2M28 20H6L12 26"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3.3"
-          /></svg
-        ><span id="rideTitle"></span>
-      </button>
     </div>
     <div id="film" hidden>
       <div id="bars"></div>
@@ -349,6 +182,7 @@
         ><button id="to-dino">ĐẢO KHỦNG LONG</button>
         <button id="to-danang">ĐÀ NẴNG</button>
       </div>
+      <button id="pauseLobby">VỀ SẢNH</button>
       <button id="openHelp">VẬT PHẨM</button
       ><button id="galleryButton">XEM THÚ CƯỠI</button>
     </dialog>
@@ -374,7 +208,7 @@
         ><button id="playPet">TẠM DỪNG</button>
       </div>
     </div>
-    <div id="loading">
+    <div id="loading" hidden>
       <div class="loadPanel">
         <div class="loadWordmark">SAKURA <b>SKY CUP</b></div>
         <div
