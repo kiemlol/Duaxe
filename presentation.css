@@ -1,0 +1,844 @@
+/* Screen graphics use the same lacquer, cream and ink palette as the 3D course. */
+:root {
+  --amber: #ffca39;
+  --paper: #fff4ce;
+  --night: #181527;
+  --verm: #ed3922;
+  --unit: min(1vw, 1.85vh);
+}
+[hidden] {
+  display: none !important;
+}
+
+#loading {
+  z-index: 12;
+  overflow: hidden;
+  color: var(--paper);
+  background:
+    radial-gradient(ellipse at 50% 100%, #de403441, transparent 65%),
+    linear-gradient(145deg, #181727, #31203d 59%, #151222);
+}
+#loading:before,
+#loading:after {
+  content: '';
+  position: absolute;
+  left: -17%;
+  right: -17%;
+  height: 9vh;
+  transform: rotate(-6deg) skew(-16deg);
+  pointer-events: none;
+  background: conic-gradient(
+      #ffffff0a 25%,
+      transparent 0 50%,
+      #ffffff0a 0 75%,
+      transparent 0
+    )
+    0 0/9vh 9vh;
+}
+#loading:before {
+  top: -1%;
+  border-bottom: 0.54vh solid #ec432996;
+  box-shadow: 0 0.29vh #ffcb46;
+}
+#loading:after {
+  bottom: -1%;
+  border-top: 0.54vh solid #ec432996;
+  box-shadow: 0 -0.29vh #ffcb46;
+}
+.loadPanel {
+  width: min(79vw, 86vh, 540px);
+  font-size: clamp(12px, min(3.3vw, 3vh), 17px);
+}
+.loadWordmark {
+  white-space: nowrap;
+  font: 400 min(12vw, 13.2vh, 82px)/1.4 Anton;
+  text-align: center;
+  transform: skew(-10deg) rotate(-4deg);
+  color: #fff4cf;
+  text-shadow:
+    0 0.06em #c7291b,
+    0.05em 0.115em #100e1b;
+  -webkit-text-stroke: 0.1em #110e1d;
+  paint-order: stroke fill;
+  margin-bottom: 0.37em;
+}
+.loadWordmark b {
+  font-weight: 400;
+  color: var(--amber);
+}
+#loadTrack {
+  height: 1.54em;
+  background: #120d20;
+  border: 0.19em solid #100f1c;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0.17em 0.25em #120d20;
+  transform: skew(-13deg);
+  overflow: hidden;
+}
+#loadFill {
+  width: 0;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      105deg,
+      #ffeb8a50 0 0.52em,
+      transparent 0.52em 1.17em
+    ),
+    linear-gradient(90deg, #ee3419, #ffc92f);
+  box-shadow: inset 0 0.22em #fff9bd77;
+  animation: flow 0.43s linear infinite;
+}
+@keyframes flow {
+  to {
+    background-position:
+      1.21em 0,
+      0 0;
+  }
+}
+.loadStatus {
+  margin-top: 1em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  font:
+    800 1em/1.5 'Be Vietnam Pro',
+    sans-serif;
+}
+#loadValue {
+  font: 400 1.53em Anton;
+  color: var(--amber);
+}
+#mapHint {
+  position: fixed;
+  left: 50%;
+  bottom: 3vh;
+  translate: -50%;
+  z-index: 7;
+  padding: 0.6em 1em;
+  background: var(--night);
+  color: var(--paper);
+  font: 800 clamp(12px, 1.35rem, 22px) 'Be Vietnam Pro';
+  text-align: center;
+  pointer-events: none;
+}
+#courses [aria-busy='true'],
+#switchMap[aria-busy='true'] {
+  box-shadow: inset 0 0 0 3px var(--verm);
+}
+#loading.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1.5em;
+  padding: 1em;
+  font-size: clamp(15px, 2.1rem, 30px);
+}
+#loading.error button {
+  background: var(--amber);
+  color: var(--night);
+  padding: 0.6em 1.5em;
+}
+#hud {
+  z-index: 3;
+}
+#flash {
+  z-index: 5;
+}
+body:not([data-mode='racing']):not([data-mode='count']) #hud > *:not(nav),
+body:not([data-mode='racing']):not([data-mode='count']) #pause,
+body:is(
+    [data-mode='intro'],
+    [data-mode='replay'],
+    [data-mode='finishShot'],
+    [data-mode='paused']
+  )
+  #hud,
+body:not([data-mode='ready']) #home {
+  display: none;
+}
+body:is([data-mode='ready'], [data-mode='awards']) nav {
+  right: 3vw;
+  top: 4.5vh;
+}
+body:is([data-mode='ready'], [data-mode='awards']) #sound {
+  width: clamp(38px, 5.5vmin, 72px);
+  height: clamp(36px, 5.3vmin, 68px);
+  border: 3px solid var(--night);
+  box-shadow: 2px 3px var(--night);
+}
+#home,
+#film,
+#player,
+#results,
+#iris {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#home {
+  background:
+    linear-gradient(85deg, #180f2b76, transparent 51%),
+    linear-gradient(0deg, #210f305e, transparent 22%);
+}
+#launchPanel {
+  position: absolute;
+  left: 6.5vw;
+  top: 49%;
+  transform: translateY(-50%);
+  width: calc(36 * var(--unit));
+  font-size: calc(2.55 * var(--unit));
+}
+#logo {
+  width: 129%;
+  display: block;
+  margin: -0.42em -14% 0.35em;
+  overflow: visible;
+  filter: drop-shadow(0.11em 0.16em 0 #1e12294d);
+  animation: floatLogo 5s infinite ease-in-out;
+}
+@keyframes floatLogo {
+  50% {
+    transform: translateY(-0.23em) rotate(-0.6deg);
+  }
+}
+#courses {
+  display: flex;
+  gap: 0.46em;
+}
+#home button,
+#resultActions button,
+#film button,
+#player button {
+  box-shadow: 0.098em 0.15em 0 var(--night);
+  border: max(2px, 0.25rem) solid var(--night);
+  transform: skew(-6deg);
+  color: var(--night);
+  background: var(--paper);
+  transition:
+    filter 0.12s,
+    translate 0.12s;
+}
+#home button:hover,
+#resultActions button:hover,
+#film button:hover,
+#player button:hover {
+  filter: brightness(1.09);
+  translate: 0 -2px;
+}
+#courses button {
+  flex: 1;
+  display: flex;
+  gap: 0.59em;
+  padding: 0.39em 0.63em;
+  align-items: center;
+  text-align: left;
+  line-height: 1.16;
+  font-size: 0.705em;
+  position: relative;
+}
+#courses button[aria-pressed='true'] {
+  background: var(--amber);
+  box-shadow:
+    inset 0 0 0 2px #ffef91,
+    0.13em 0.17em var(--night);
+}
+#courses button[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  top: -0.54em;
+  right: -0.38em;
+  font: 900 0.82em/1.45 Arial;
+  background: var(--night);
+  color: var(--amber);
+  width: 1.45em;
+  text-align: center;
+  border-radius: 50%;
+}
+#courses svg {
+  width: 32%;
+}
+#courses small {
+  display: block;
+  font: 800 0.606em/1.37 'Be Vietnam Pro';
+  margin-top: 0.24em;
+}
+#home #startShow {
+  width: 100%;
+  margin-top: 0.51em;
+  font-size: 1.1em;
+  line-height: 1.2;
+  display: flex;
+  justify-content: center;
+  gap: 0.46em;
+  align-items: center;
+  letter-spacing: 0.025em;
+  color: var(--paper);
+  background: linear-gradient(#ff4a24, #e52519);
+  padding: 0.44em;
+  box-shadow:
+    inset 0 0.08em #ff9a46,
+    inset 0 -0.13em #b41b22,
+    0.105em 0.15em var(--night);
+  text-shadow: 0.04em 0.068em #91132a;
+}
+#startShow svg {
+  width: 1.27em;
+}
+#startShow b {
+  position: absolute;
+  right: 0.98em;
+  color: var(--amber);
+  font: 900 0.81em Arial;
+  letter-spacing: -0.14em;
+}
+#home #pickRide {
+  position: absolute;
+  right: 5vw;
+  bottom: 7vh;
+  font-size: clamp(13px, 1.52rem, 28px);
+  color: var(--paper);
+  background: var(--night);
+  border-color: var(--night);
+  padding: 0.54em 1.01em;
+  display: flex;
+  gap: 0.72em;
+  align-items: center;
+  box-shadow: inset 0 0 0 1.5px #f7c969;
+}
+#pickRide svg {
+  width: 1.4em;
+  color: var(--amber);
+}
+#film,
+#player {
+  background: linear-gradient(
+    0deg,
+    #1c112a70,
+    transparent 30%,
+    transparent 79%,
+    #1c112a44
+  );
+}
+#bars:after,
+#bars:before,
+#player:after,
+#player:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5.5vh;
+  background: #120f1e;
+}
+#bars:after,
+#player:after {
+  bottom: 0;
+}
+#skip,
+#toAwards {
+  right: 4vw;
+  top: 9vh;
+  font-size: clamp(13px, 1.43rem, 26px);
+  padding: 0.5em 1.13em;
+}
+#film button,
+#player > button {
+  position: absolute;
+}
+#caption,
+#playback {
+  position: absolute;
+  bottom: 12vh;
+  left: 5vw;
+  transform: skew(-7deg) rotate(-2deg);
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  filter: drop-shadow(0.2rem 0.26rem var(--night));
+  font-size: max(14px, 1.64rem);
+}
+#caption strong {
+  font-size: 3.35em;
+  line-height: 1.28;
+  color: var(--paper);
+  font-weight: 400;
+  -webkit-text-stroke: 0.112em var(--night);
+  paint-order: stroke fill;
+  letter-spacing: 0.012em;
+}
+#caption span,
+#caption small,
+#playback b,
+#playback span,
+#victory small,
+#victory span,
+#photo {
+  line-height: 1.22;
+  display: inline-block;
+  background: var(--night);
+  color: var(--paper);
+  letter-spacing: 0.035em;
+  padding: 0.32em 0.9em;
+  border: 0.13em solid var(--night);
+  font-weight: 400;
+}
+#caption span,
+#playback b,
+#victory small {
+  background: var(--verm);
+  color: white;
+}
+#caption small {
+  color: var(--amber);
+}
+#takebar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5.4vh;
+  height: max(3px, 0.45vh);
+}
+#takebar i {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left;
+}
+#iris {
+  z-index: 6;
+  inset: -9% -26%;
+  background: linear-gradient(
+    90deg,
+    transparent 0 16%,
+    var(--amber) 16% 17%,
+    var(--verm) 17% 21%,
+    var(--night) 21% 79%,
+    var(--verm) 79% 83%,
+    var(--amber) 83% 84%,
+    transparent 84%
+  );
+  transform: translateX(-110%) skew(-24deg);
+}
+#signal,
+#lastLap,
+#photo {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%) skew(-6deg);
+  text-align: center;
+  top: 12%;
+  z-index: 4;
+  white-space: nowrap;
+}
+#lamps {
+  display: flex;
+  gap: 0.58em;
+  font-size: 3.26rem;
+  background: var(--night);
+  padding: 0.35em 0.66em;
+  border-bottom: 0.11em solid #ffc43b;
+  justify-content: center;
+  width: fit-content;
+  margin: auto;
+}
+#lamps i {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #493643;
+  box-shadow: 0 0 0 0.095em #090b19;
+}
+#lamps i.on {
+  background: radial-gradient(circle at 36% 30%, #ffebe2, #ff361b 52%, #d41c16);
+  box-shadow: 0 0 0.41em #ff3a20;
+}
+#signal.go #lamps i {
+  background: #53ffab;
+  box-shadow: 0 0 0.41em #1bec84;
+}
+#signal strong,
+#lastLap,
+#victory strong {
+  display: block;
+  font-size: 10rem;
+  line-height: 1.32;
+  color: var(--paper);
+  -webkit-text-stroke: 0.098em var(--night);
+  paint-order: stroke fill;
+  font-weight: 400;
+  text-shadow:
+    0.023em 0.052em var(--verm),
+    0.041em 0.079em var(--night);
+}
+#signal span {
+  font: 800 max(12px, 1.17rem) 'Be Vietnam Pro';
+  display: block;
+  margin: 0.91em auto;
+  color: white;
+  background: var(--night);
+  padding: 0.43em 0.96em;
+}
+#signal.go strong {
+  color: var(--amber);
+}
+#signal.go span {
+  visibility: hidden;
+}
+#lastLap {
+  font-size: 5rem;
+  top: 17%;
+  letter-spacing: 0.022em;
+  transform: translateX(-50%) skew(-9deg) rotate(-4deg);
+}
+#photo {
+  background: var(--amber);
+  color: var(--night);
+  font-size: clamp(13px, 1.3rem, 24px);
+}
+#playback {
+  top: 9%;
+  bottom: auto;
+  flex-direction: row;
+  transform: skew(-6deg);
+  font-size: clamp(13px, 1.55rem, 28px);
+}
+#transport,
+#resultActions {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.59em;
+  font-size: clamp(14px, 1.52rem, 27px);
+  align-items: center;
+  white-space: nowrap;
+}
+#transport button {
+  padding: 0.33em 0.67em;
+  min-width: 2.61em;
+  min-height: 2.53em;
+}
+#transport #playTake,
+#resultActions #again {
+  color: white;
+  background: var(--verm);
+}
+#seek {
+  width: min(33vw, 62vh);
+  accent-color: var(--amber);
+  pointer-events: auto;
+}
+#results {
+  background: linear-gradient(
+    #120e2e48,
+    transparent 29%,
+    transparent 72%,
+    #150e2eaa
+  );
+}
+#victory {
+  position: absolute;
+  top: 4%;
+  text-align: center;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg) skew(-6deg);
+  white-space: nowrap;
+  font-size: max(14px, 1.67rem);
+}
+#victory strong {
+  font-size: 3.3em;
+  letter-spacing: 0.012em;
+  line-height: 1.22;
+  color: #ffe17a;
+}
+#victory small,
+#victory span {
+  font-size: 0.85em;
+  padding: 0.32em 1.38em;
+}
+#victory span {
+  margin-top: 0.57em;
+}
+#names b {
+  position: absolute;
+  font-weight: 400;
+  padding: 0.18em 0.81em;
+  font-size: max(11px, 1.42rem);
+  line-height: 1.3;
+  transform: translate(-50%, -50%) skew(-6deg);
+  border: 0.12em solid var(--night);
+  box-shadow: 2px 2px var(--night);
+  color: var(--night);
+  white-space: nowrap;
+}
+#resultActions {
+  bottom: 5%;
+  font-size: clamp(13px, 1.76rem, 33px);
+}
+#resultActions button {
+  padding: 0.51em 1.13em;
+}
+#resultActions #recap {
+  background: var(--amber);
+}
+@media (max-aspect-ratio: 1/1) {
+  #launchPanel {
+    left: 50%;
+    width: min(79vw, 40vh);
+    transform: translateX(-50%);
+    top: 4%;
+    font-size: min(5.7vw, 2.96vh);
+    height: 91%;
+  }
+  #logo {
+    width: 111%;
+    margin: 0 -5.5%;
+  }
+  #courses {
+    position: absolute;
+    bottom: 3.13em;
+    width: 100%;
+  }
+  #home #startShow {
+    position: absolute;
+    bottom: 0;
+  }
+  #home #pickRide {
+    right: 50%;
+    transform: translateX(50%) skew(-6deg);
+    white-space: nowrap;
+    bottom: 29%;
+  }
+  #caption {
+    font-size: 3.33vw;
+    bottom: 15vh;
+  }
+  #signal {
+    top: 24%;
+  }
+  #lamps {
+    font-size: 5rem;
+  }
+  #playback {
+    top: 8%;
+    font-size: 3.5vw;
+  }
+  #toAwards {
+    top: 15%;
+  }
+  #transport {
+    gap: 0.43em;
+    flex-wrap: wrap;
+    width: 91%;
+    justify-content: center;
+  }
+  #seek {
+    width: 100%;
+    order: -1;
+    margin-bottom: 1.1em;
+  }
+  #victory {
+    top: 12%;
+  }
+  #victory strong {
+    font-size: 10vw;
+  }
+  #resultActions {
+    bottom: 11%;
+    font-size: 3.51vw;
+  }
+  #resultActions button {
+    padding: 0.71em 0.86em;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #caption {
+    font-size: 1.8rem;
+  }
+  #victory {
+    font-size: 1.86rem;
+  }
+  #playback {
+    font-size: 12px;
+  }
+}
+#resultActions {
+  bottom: 3.6%;
+  z-index: 1;
+}
+#names b {
+  font-size: clamp(11px, 1.3rem, 27px);
+}
+#lens {
+  min-width: 6.8em !important;
+}
+#rate {
+  min-width: 4.35em !important;
+}
+#seek {
+  height: 2.35em;
+  cursor: pointer;
+}
+@media (max-aspect-ratio: 1/1) {
+  #resultActions {
+    bottom: 10%;
+  }
+  #home #pickRide {
+    bottom: 26%;
+  }
+  #transport {
+    font-size: min(3.56vw, 17px);
+  }
+  #playback {
+    font-size: min(3.42vw, 21px);
+  }
+}
+#timings {
+  font: 400 clamp(13px, min(2.22vw, 4.09vh), 33px) Anton;
+  padding: 0 0.8em 0.8em;
+  background: var(--night);
+  color: var(--paper);
+  width: min(94vw, 29em);
+  max-width: 96vw;
+  border: 0.11em solid var(--night);
+  box-shadow:
+    inset 0 0 0 0.058em var(--amber),
+    0.19em 0.19em var(--night);
+  transform: rotate(-1.2deg);
+  max-height: 98vh;
+}
+#timings::backdrop {
+  background: #120b23b5;
+  backdrop-filter: blur(4px);
+}
+#timings header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1;
+  padding: 0.55em 0.12em 0.28em;
+  font-size: 1.42em;
+  letter-spacing: 0.013em;
+}
+#timings #dismiss {
+  background: var(--verm);
+  color: white;
+  width: 2.25em;
+  height: 2em;
+  line-height: 1;
+  padding: 0;
+  font-size: 0.69em;
+  box-shadow: 1px 1px var(--paper);
+  margin: 0;
+  transform: skew(-6deg);
+}
+#courseName {
+  font-size: 0.77em;
+  letter-spacing: 0.065em;
+  color: var(--amber);
+  padding: 0 0.2em 0.53em;
+}
+#timingList {
+  display: grid;
+  gap: 0.18em;
+}
+#timingList > div {
+  background: var(--paper);
+  color: var(--night);
+  display: grid;
+  align-items: center;
+  line-height: 1.25;
+  grid-template-columns: 9% 22% 31% 19% 19%;
+  transform: skew(-4deg);
+  padding: 0.42em 0.37em;
+}
+#timingList > div.mine {
+  background: var(--verm);
+  color: white;
+}
+#timingList span:first-child {
+  font-size: 1.12em;
+  text-align: center;
+  margin-right: 0.34em;
+  background: var(--night);
+  color: var(--amber);
+}
+#timingList span:nth-child(3) {
+  font:
+    800 0.71em 'Be Vietnam Pro',
+    sans-serif;
+}
+#timingList span:nth-child(4),
+#timingList span:last-child {
+  text-align: right;
+  padding-right: 0.3em;
+}
+#timingList span:last-child {
+  font-size: 0.83em;
+  opacity: 0.8;
+}
+@media (max-aspect-ratio: 1/1) {
+  #resultActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    bottom: 6%;
+    width: min(89vw, 41vh);
+    font-size: min(3.76vw, 2.5vh);
+  }
+  #resultActions #again {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #timings {
+    font-size: min(3.76vw, 3.81vh);
+  }
+}
+@media (max-height: 363px) and (orientation: landscape) {
+  #resultActions {
+    font-size: 3.53vh;
+  }
+  #timings {
+    font-size: 3.81vh;
+  }
+}
+#menu {
+  max-height: 96vh;
+  overflow: auto;
+}
+#menu,
+#menu * {
+  touch-action: pan-y;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #menu {
+    width: min(92vw, 695px);
+    padding: 3vh 3vw;
+    font-size: clamp(13px, 3.9vh, 21px);
+  }
+  #menu h1 {
+    font-size: 6.34vh;
+    margin-bottom: 2vh;
+  }
+  #menu article {
+    line-height: 1.47;
+    font-size: clamp(11px, 3.23vh, 15px);
+    margin-bottom: 2vh;
+  }
+  #menu button {
+    padding: 0.42em 0.68em;
+    margin: 0.21em;
+  }
+  #touch button {
+    min-height: 41px;
+    min-width: 45px;
+  }
+  nav button {
+    min-width: 31px;
+    min-height: 31px;
+  }
+}

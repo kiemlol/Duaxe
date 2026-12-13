@@ -1,0 +1,67 @@
+#courses {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 0.39em;
+}
+#courses button {
+  font-size: 0.62em;
+  padding: 0.42em 0.5em;
+  gap: 0.44em;
+  white-space: nowrap;
+}
+#courses svg {
+  width: 2.55em;
+}
+#courses small {
+  font-size: 0.67em;
+}
+#changeCourse {
+  display: flex;
+  gap: 4px;
+  margin: 0.44em 0;
+  justify-content: center;
+}
+#menu #changeCourse button {
+  background: #221833;
+  color: #fff0c7;
+  margin: 0;
+  padding: 0.5em 0.77em;
+  font-size: clamp(12px, 1.54rem, 17px);
+}
+#changeCourse [aria-busy='true'] {
+  color: var(--amber);
+}
+@media (min-aspect-ratio: 1/1) {
+  #launchPanel {
+    width: calc(35 * var(--unit));
+    font-size: calc(2.45 * var(--unit));
+  }
+  #logo {
+    width: 118%;
+    margin: 0 -9% 0.25em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #home #pickRide {
+    bottom: 35%;
+  }
+  #courses {
+    bottom: 2.91em;
+  }
+  #courses button {
+    font-size: 0.603em;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/5) {
+  #home #pickRide {
+    bottom: 34%;
+  }
+  #launchPanel {
+    font-size: 2.61vh;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (pointer: coarse) {
+  body:is([data-course='pirate'], [data-course='dino']) #warning {
+    bottom: 4.8%;
+  }
+}

@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48"><circle r="24" fill="#20182c"/><ellipse id="a" cy="-10" rx="7" ry="11" fill="#ee4034"/><use href="#a" transform="rotate(72)"/><use href="#a" transform="rotate(144)"/><use href="#a" transform="rotate(216)"/><use href="#a" transform="rotate(288)"/><circle r="5" fill="#ffcc56"/></svg>

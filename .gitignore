@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.blend[0-9]*
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+.DS_Store
+
+# Local workspace, backups and exported demo archives
+/scratch/
+/shared/
+/generated_images/
+/library-files/
+/*.zip
+/*.mp4
