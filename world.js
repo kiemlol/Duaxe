@@ -16,6 +16,7 @@ import { getDanangBlender } from './danang-assets-v3.js'
 import { hasDanangV4Boats, hasDanangV4Trees } from './danang-coast-v4.js'
 import { createDanangEvents } from './danang-events.js'
 import { dinoPackNames, getDinoArt, lightDinoArt } from './dino-art.js'
+import { getKrakenArt } from './pirate-kraken.js'
 import { makeDinoBatches, updateDinoBatches } from './dino-lod.js'
 import { createSky } from './sky.js'
 import { library, progress } from './library.js'
@@ -339,6 +340,7 @@ async function createCourse(courseId, background) {
     danang = courseId === 'danang',
     island = !!course.path && !danang,
     dino = courseId === 'dino'
+  const pirateArt = courseId === 'pirate' ? getKrakenArt() : null
   const dinosaurArt = dino ? getDinoArt().catch(error=>{console.warn(error);return null}) : null
   const blender = danang ? await getDanangBlender().catch((error)=>{
     console.warn('Đà Nẵng: tải mô hình Blender chưa thành công, dùng bản dự phòng.',error)
@@ -1123,6 +1125,7 @@ async function createCourse(courseId, background) {
       face,
       batch,
       model:onCourseModel,
+      krakenArt: pirateArt ? await pirateArt : null,
       dinoModels,
       put,
       rnd,

@@ -1,5 +1,6 @@
 import { courses, ids } from './courses.js'
 import { skins, timeLabel, defaults } from './lobby-profile.js'
+import { landscape } from './lobby-tracks.js'
 
 // Pure markup: the garage handles navigation, settings, and the save file.
 // Never infer career stats from a legacy lap time (the placing wasn't saved).
@@ -7,7 +8,6 @@ const text = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;
   .replaceAll('>','&gt;').replaceAll('"','&quot;')
 const number = n => Math.max(0, Math.trunc(Number(n) || 0))
 const sprite = id => `<svg aria-hidden="true" viewBox="0 0 50 50"><use href="#dock-${id}"/></svg>`
-const artFor = ({art}, id) => ids.includes(id) && art?.[id] ? `<img src="${text(art[id])}" alt="">` : ''
 const trackName = ({labels}, id) => text(labels?.[id] || courses[id]?.name || 'Đường đua')
 const rideName = ({animalNames}, mount) => text(animalNames?.[mount] || `Thú cưỡi ${number(mount)+1}`)
 const date = at => {
@@ -123,7 +123,7 @@ function records(ctx) {
     <div class="cmd-records">${ids.map(id => {
       const best = ctx.store?.best(courses[id].record), m = ctx.career.medals[id]
       return `<button type="button" class="cmd-track" data-open-course="${id}"><span class="sr-only">Chọn đường đua: </span>
-        ${artFor(ctx,id)}
+        ${landscape(id)}
         <span class="cmd-track-name">${trackName(ctx,id)}<small>${m?.bestPlace ? `Cao nhất: #${number(m.bestPlace)} · ${number(m.races)} trận` : best ? 'Kỷ lục cũ' : 'Chưa về đích'}</small></span>
         <span class="cmd-time">${best ? timeLabel(best) : '–:––.––'}</span>${medal(m?.medal)}
         ${icon('next')}</button>`

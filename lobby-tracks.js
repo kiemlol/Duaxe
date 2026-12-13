@@ -1,6 +1,5 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
 import { timeLabel } from './lobby-profile.js'
-import { coursePosters } from './lobby-art/course-posters.js'
 
 // Japan and Egypt still keep their original control points in world.js.
 // The other three courses have them on the course itself.
@@ -61,7 +60,7 @@ function trace(id, track) {
   return result
 }
 const distance = n => n.toLocaleString('vi-VN') + ' m'
-const landscape = id => `<svg class="r9-landscape" aria-hidden="true" viewBox="0 0 720 420" preserveAspectRatio="xMidYMid slice"><use href="#r9-art-${id}"/></svg>`
+export const landscape = id => `<svg class="r9-landscape" aria-hidden="true" viewBox="0 0 720 420" preserveAspectRatio="xMidYMid slice"><use href="#r9-art-${id}"/></svg>`
 
 export function renderPostcard({course, courses, labels}) {
   const track = courses[course], [accent, point, hazard, note] = guides[course]
@@ -102,8 +101,7 @@ export function renderTracks({course,busy,courses,ids,labels,career,store}) {
         <path d="${active ? 'm5 12 5 5 9-10' : 'm9 6 6 6-6 6'}"/></svg>
     </button>`
   }
-  return `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${coursePosters}</defs></svg>
-    <div class="r9-title">
+  return `<div class="r9-title">
       <h1 tabindex="-1">Đua thường</h1>
       <span>3 vòng · 5 đối thủ máy</span>
       <span class="r9-count" aria-label="${tally} trên ${ids.length} đường đua có huy chương" title="Số đường đua đã giành huy chương">${medal('gold')}${tally}/${ids.length}</span>

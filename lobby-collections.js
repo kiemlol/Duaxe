@@ -2,6 +2,7 @@ import { animalNames } from './opening.js'
 import { skins } from './lobby-profile.js'
 import { catalog } from './powers.js'
 import { icon } from './arsenal.js'
+import { mountPortrait } from './lobby-art/mount-portraits.js'
 
 // Character notes, not performance ratings. Ordering matches Mount0…8 and
 // the cells of the four Blender contact sheets.
@@ -29,10 +30,10 @@ const seal = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5.5 5.5
 const dock = type => `<svg aria-hidden="true" viewBox="0 0 50 50"><use href="#dock-${type}"/></svg>`
 const header = (type, title, extra) => `
   <div class="cc-head"><h1 tabindex="-1">${dock(type)}${title}</h1>${extra}</div>`
-const route = (action, name, label='') => `
+const route = (action, name) => `
   <button type="button" class="cc-route" data-action="${action}">
     ${dock(action === 'mounts' ? 'mount' : 'skin')}
-    <span>${label ? `<small>${label}</small>` : ''}${name}</span>
+    <span>${name}</span>
     <svg class="cc-arrow" aria-hidden="true" viewBox="0 0 14 20"><path d="m3 3 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>
   </button>`
 const sprite = n => `<span class="cc-sprite" aria-hidden="true" style="background-position:${(n % 3) * 50}% ${Math.floor(n / 3) * 50}%"></span>`
@@ -46,7 +47,7 @@ function mounts(p) {
       <button type="button" class="cc-companion" style="--hue:${companions[n][0]}" data-mount="${n}"
         aria-pressed="${p.mount === n}" aria-label="${name}, ${p.mount === n ? 'đang cưỡi' : 'trang bị'}">
         <span class="cc-index" aria-hidden="true">0${n+1}</span>
-        <span class="cc-portrait">${sprite(n)}</span><b>${name}</b>
+        <span class="cc-portrait">${mountPortrait(n)}</span><b>${name}</b>
         ${p.mount === n ? `<span class="cc-seal">${seal}</span>` : ''}
       </button>`).join('')}
     </div>
@@ -101,7 +102,7 @@ function skinWorkshop(p, trial) {
   </div>`
 }
 
-function inventory(p, item) {
+function inventory(item) {
   const key = Object.hasOwn(catalog,item) ? item : 'vortex'
   const [name,hue,description] = catalog[key]
   const [role,tip] = tricks[key]
@@ -126,16 +127,12 @@ function inventory(p, item) {
       </div>
     </div>
     <div class="cc-rules">${icon('empty')}<span>Mỗi trận bắt đầu với túi trống. Nhặt hộp quà, rồi chạm ô vật phẩm hoặc nhấn <b>F</b> để dùng.</span></div>
-    <div class="cc-gear">
-      ${route('mounts',animalNames[p.mount],'Thú cưỡi')}
-      ${route('skins',skins[p.skin].name,'Skin')}
-    </div>
   </div>`
 }
 
 export function renderCollection(page,{p,trial,item}) {
   if (page === 'mounts') return mounts(p)
   if (page === 'skins') return skinWorkshop(p,trial)
-  if (page === 'inventory') return inventory(p,item)
+  if (page === 'inventory') return inventory(item)
   return ''
 }

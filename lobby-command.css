@@ -144,7 +144,7 @@
   padding:5px var(--space) 5px 5px;border-radius:8px;border:1px solid #634c70;
   background:linear-gradient(107deg,#49344f,#231d39 65%);line-height:1.32;
 }
-.cmd-track img {width:18%;max-width:120px;min-height:48px;aspect-ratio:2.05;border-radius:5px;object-fit:cover}
+.cmd-track .r9-landscape {position:static;width:18%;max-width:120px;height:auto;min-height:48px;aspect-ratio:2.05;border-radius:5px;overflow:hidden}
 .cmd-track .cmd-medal {width:clamp(24px,4.7cqw,44px)}
 .cmd-track .cmd-icon {color:var(--gold);width:1em}
 .cmd-time {margin-left:auto;white-space:nowrap;font:clamp(17px,2.8cqw,24px)/1.1 Anton,sans-serif;letter-spacing:.03em;color:#ffe29a;min-width:3.3em;text-align:right}
@@ -245,7 +245,7 @@
   .cmd-finish small {font-size:11px}
   .cmd-debut,.cmd-rule {display:grid;grid-template-columns:auto 1fr}
   .cmd-debut .cmd-go,.cmd-rule .cmd-go {grid-column:1/-1;width:100%}
-  .cmd-track img {width:16%;border-radius:4px}
+  .cmd-track .r9-landscape {width:16%;border-radius:4px}
   .cmd-track-name {font-size:13px}
   .cmd-track .cmd-icon {width:12px}
   .cmd-title {font-size:12px}
@@ -253,7 +253,7 @@
 @container (max-width:390px) {
   .cmd-shortcut svg:last-child {display:none}
   .cmd-identity {width:66%}
-  .cmd-track img {width:46px}
+  .cmd-track .r9-landscape {width:46px}
   .cmd-track .cmd-medal {width:20px}
   .cmd-track .cmd-icon {width:10px}
   .cmd-track-name {font-size:12px}
@@ -262,7 +262,7 @@
   .cmd-prize {font-size:13px}
 }
 @container (max-width:319px) {
-  .cmd-track img {display:none}
+  #garage .cmd-track .r9-landscape {display:none}
   #garage .cmd-team button {font-size:11px}
   .cmd-shortcut svg:first-child {display:none}
   .cmd-identity {min-width:180px}

@@ -78,7 +78,7 @@ body[data-mode="lobby"] > :is(#hud,#game),
 .garage-cta strong,.garage-spotlight i {display:none!important}
 #garage .garage-spotlight {position:absolute;left:var(--g-left);bottom:calc(var(--g-bottom) + var(--dock-h) + max(15px,2.5vh));width:min(32vw,395px);height:clamp(67px,10.5vh,100px);border-radius:10px;
   overflow:hidden;isolation:isolate;background:#201830;border:var(--edge) solid var(--bk);box-shadow:var(--key);transform:skew(-4deg);display:flex;align-items:center;gap:14px;padding:0 12px 0 0}
-.garage-spotlight img {width:35%;height:100%;object-fit:cover;border-right:3px solid var(--rice)}
+.garage-spotlight .r9-landscape {position:static;width:35%;height:100%;overflow:hidden;border-right:3px solid var(--rice)}
 .garage-spotlight span {display:grid;gap:5px;transform:skew(4deg)}
 .garage-spotlight small {color:#ffce61;font-size:clamp(11px,1.36vmin,14px);letter-spacing:.05em}
 .garage-spotlight b {font-size:clamp(13px,1.92vmin,20px)}
@@ -99,7 +99,6 @@ body[data-mode="lobby"] > :is(#hud,#game),
 .garage-tracklist,.garage-collection,.garage-records,.garage-catalog {display:grid;gap:6px}
 #garage .garage-tracklist button,#garage .garage-collection button,.garage-records div,.garage-catalog>div {display:flex;gap:12px;align-items:center;padding:8px 12px;border:1px solid #664e6a;background:#332741;border-radius:8px;min-height:44px;font-size:clamp(14px,1.78vmin,18px)}
 #garage .garage-tracklist button {padding:4px 10px 4px 4px}
-.garage-tracklist img {width:23%;max-width:115px;aspect-ratio:1.9;object-fit:cover;border-radius:5px}
 .garage-tracklist span,.garage-catalog span {display:grid;gap:3px}
 .garage-tracklist small,.garage-catalog small,.garage-swatches small,.garage-check small {display:block;font-size:clamp(12px,1.5vmin,15px);color:#e7ced9;line-height:1.4}
 #garage .garage-tracklist em,.garage-collection small,.garage-records b {color:#ffdc94;font-size:clamp(12px,1.54vmin,17px);margin-left:auto;white-space:nowrap}
@@ -144,7 +143,7 @@ body[data-mode="lobby"] > :is(#hud,#game),
 .stage-tag strong {font:clamp(23px,4vmin,42px)/1.15 Anton,sans-serif;text-transform:uppercase}
 .stage-tag small {color:var(--livery);font-size:14px}
 .stage-orbit,.stage-sample {right:4%;font-size:12px}
-.race-postcard {display:flex;align-items:flex-end;padding:clamp(15px,3vw,44px);background:linear-gradient(transparent 25%,#130e27dc),var(--course-art) center / cover}
+.race-postcard {display:flex;align-items:flex-end;padding:clamp(15px,3vw,44px);background:#241832}
 .race-postcard div {display:grid;gap:9px;text-shadow:0 2px 3px #140d2e}
 #garage-course-length {justify-self:start;color:var(--bk);background:#ffdc6b;font-size:14px;border:2px solid var(--bk);text-shadow:none;padding:4px 10px;transform:skew(-6deg)}
 #garage-course-name {font:clamp(30px,5.3vmin,60px)/1.08 Anton,sans-serif;text-transform:uppercase}
@@ -173,9 +172,9 @@ body[data-throttle='on'][data-mode='racing'] #touchBrake {display:grid;place-ite
   #garage .garage-cta[data-action='race'] {width:50vw;padding:8px 6px 11px;transform:skew(-4deg);border-radius:8px}
   #garage .garage-cta[data-action='race'] b {font-size:clamp(23px,6.8vw,40px)}
   #garage .garage-cta[data-action='race'] small {font-size:clamp(10px,2.9vw,15px)}
-  #garage .garage-spotlight {width:39vw;isolation:isolate;padding:7px;text-shadow:0 1px 3px #0e1029}
-  .garage-spotlight img {position:absolute;inset:0;z-index:-2;width:100%;height:100%;border:0}
-  .garage-spotlight:after {position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(180deg,#17133091,#151124e8)}
+  #garage .garage-spotlight {width:39vw;isolation:isolate;align-items:flex-end;padding:7px;text-shadow:0 1px 3px #0e1029}
+  .garage-spotlight .r9-landscape {position:absolute;inset:0;z-index:-2;width:100%;height:100%;border:0}
+  .garage-spotlight:after {position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(180deg,transparent 12%,#171330a8 45%,#151124f5)}
   .garage-spotlight span {gap:3px}
   .garage-spotlight small {font-size:clamp(9px,2.36vw,13px);letter-spacing:0;color:#ffe280}
   .garage-spotlight b {font-size:clamp(12px,3.44vw,18px)}
@@ -197,7 +196,6 @@ body[data-throttle='on'][data-mode='racing'] #touchBrake {display:grid;place-ite
   #garage .garage-content h1 {font-size:27px;margin-bottom:3px}
   .garage-content p {font-size:13px;margin-bottom:8px}
   #garage .garage-tracklist button {min-height:44px;gap:8px;padding:4px 6px 4px 4px}
-  .garage-tracklist img {width:20%;aspect-ratio:1.6}
   .garage-tracklist small {display:none}
   #garage .garage-tracklist em {font-size:11px}
   .garage-tracklist b {font-size:13px}
@@ -217,7 +215,6 @@ body[data-throttle='on'][data-mode='racing'] #touchBrake {display:grid;place-ite
   .garage-spotlight b {font-size:13px}
   #garage .garage-tracklist small {display:none}
   #garage .garage-tracklist button {gap:7px}
-  .garage-tracklist img {width:20%;max-height:42px}
   .garage-tracklist b {font-size:13px}
   .garage-panel-top {min-height:37px;padding:4px 9px;font-size:10px}
   #garage #garage-back {font-size:12px;padding:6px 8px}
@@ -245,7 +242,6 @@ body[data-throttle='on'][data-mode='racing'] #touchBrake {display:grid;place-ite
   #garage .garage-content h1 {font-size:24px;margin-bottom:2px}
   .garage-content p {font-size:12px;margin-bottom:6px}
   #garage .garage-collection button,#garage .garage-tracklist button {min-height:36px;padding:4px 7px;font-size:13px}
-  #garage .garage-tracklist img {max-height:34px}
   #garage .garage-cta-small {margin-top:8px;min-height:42px;padding:6px}
   .garage-status {font-size:12px;padding:4px 10px}
   .stage-tag strong {font-size:21px}

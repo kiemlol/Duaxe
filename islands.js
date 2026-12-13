@@ -480,7 +480,10 @@ export function buildIslands(env) {
     decor = landscape(env)
   const valley = dino
     ? dinosaur(env)
-    : createEncounters({ ...env, guardian: kraken }, sites)
+    : createEncounters({
+        ...env,
+        guardian: (s, model, scene) => kraken(s, model, scene, env.krakenArt),
+      }, sites)
   const animate = obstacles(env, valley)
   if(dino&&env.dinoModels?.has('RexTorso')){
     const preview=dinosaurPreview(env)

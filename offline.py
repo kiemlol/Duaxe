@@ -20,6 +20,9 @@ dino = {kind:data(asset) for kind in ('rex','flora','geology','props','lod')
         for asset in (out/'assets').glob(f'dino-{kind}*.gz')}
 if dino:
     html=html.replace('</body>', '<script id="dinoBlenderData" type="application/json">'+json.dumps(dino)+'</script></body>')
+pirate = { 'kraken':data(asset) for asset in (out/'assets').glob('pirate-kraken*.gz') }
+if pirate:
+    html=html.replace('</body>', '<script id="pirateBlenderData" type="application/json">'+json.dumps(pirate)+'</script></body>')
 script=script.replace('</script','<\\/script')
 # Vite emits URLs relative to their referencing file. Preserve inline SVGs
 # and embed the hashed art as well as fonts so the lobby works from file://.

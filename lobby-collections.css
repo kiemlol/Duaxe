@@ -32,7 +32,6 @@
 }
 #garage .cc-route svg:first-child {width:1.9em;height:1.9em}
 #garage .cc-route .cc-arrow {width:10px;height:15px;color:var(--gold);margin-left:auto}
-#garage .cc-route small {display:block;color:#e3bdd6;font-size:.8em;margin-bottom:3px}
 #garage .cc-current,#garage .cc-total {font-size:var(--sm);color:#decbdc}
 #garage .cc-current b {display:inline-block;margin-left:6px;color:var(--rice)}
 #garage .cc-seal {
@@ -85,11 +84,14 @@
   box-shadow:var(--frame)
 }
 #garage .cc-index {
-  position:absolute;left:-2px;top:-2px;background:#291d39ce;color:#fff4d6;letter-spacing:.06em;
+  position:absolute;z-index:1;left:-2px;top:-2px;background:#291d39ce;color:#fff4d6;letter-spacing:.06em;
   padding:3px 7px 3px 5px;border-radius:0 0 8px 0;font:clamp(10px,2.5cqh,15px)/1 Anton,sans-serif
 }
-#garage .cc-portrait {container-type:size;position:relative;flex:1;min-height:39px}
-#garage .cc-portrait .cc-sprite {filter:drop-shadow(0 2px 1px #110d2485)}
+#garage .cc-portrait {container-type:size;position:relative;overflow:hidden;flex:1;min-height:39px}
+#garage .cc-portrait svg {
+  position:absolute;bottom:0;left:50%;translate:-50% 0;overflow:visible;pointer-events:none;
+  width:clamp(100%,122cqh,125%);height:100%;transform-origin:50% 70%
+}
 #garage .cc-companion b {
   color:var(--rice);font-size:clamp(10px,3.28cqw,15px);line-height:1.25;
   padding:clamp(3px,1cqh,7px) 1px;background:#221a36ee
@@ -188,7 +190,7 @@
 #garage .cc-paint .cc-equip svg {width:1.4em;height:1.4em}
 
 /* Race-only items. The dock remains a browsable guide, not a permanent stash. */
-#garage .cc-bag {grid-template-rows:auto 1fr auto auto}
+#garage .cc-bag {grid-template-rows:auto 1fr auto}
 #garage .cc-guide {
   display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:var(--gap);padding:0 1px 3px
 }
@@ -230,8 +232,6 @@
 }
 #garage .cc-rules b {padding:0 4px;border:1px solid #af95bc;color:var(--rice);border-radius:4px}
 #garage .cc-rules svg {width:clamp(28px,5cqh,44px);flex-shrink:0}
-#garage .cc-gear {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);padding-bottom:3px}
-#garage .cc-gear .cc-route {background:#39294c;border-color:#625273}
 
 /* Layout follows panel space rather than device class (safe areas, compact
    portrait and browser controls all affect the effective aspect ratio). */
@@ -266,7 +266,6 @@
   #garage .cc-head:before {margin:0 3px}
   #garage .cc button.cc-route {gap:5px;padding:5px 7px;min-height:38px}
   #garage .cc-route svg:first-child {width:1.63em;height:1.63em}
-  #garage .cc-gear .cc-route {font-size:clamp(10px,3.4cqw,13px)}
   #garage .cc-route .cc-arrow {width:8px}
   #garage .cc-current,#garage .cc-total {font-size:clamp(10px,3.1cqw,12px)}
   #garage .cc-current b {margin-left:2px}
@@ -336,8 +335,8 @@
   #garage[data-page='mounts'] .stage-tag small {font-size:10px}
   #garage[data-page='mounts'] .stage-sample {font-size:10px;padding:3px 4px}
 }
-#garage[data-motion='full'] .cc-portrait .cc-sprite {transition:transform .2s}
-#garage[data-motion='full'] .cc-companion:hover .cc-sprite {transform:scale(1.06) rotate(-3deg)}
+#garage[data-motion='full'] .cc-portrait svg {transition:transform .2s}
+#garage[data-motion='full'] .cc-companion:hover .cc-portrait svg {transform:scale(1.05)}
 #garage[data-motion='full'] :is(.cc-power svg,.cc-scene .cc-sprite) {
   animation:cc-arrive .31s cubic-bezier(.19,.8,.32,1.16) both,cc-hover 4.3s ease-in-out .4s infinite
 }

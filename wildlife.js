@@ -31,99 +31,114 @@ function baseGroup(s, scene) {
   scene.add(root)
   return root
 }
-// Continuous tapered tentacle with alternating rows of suction cups on its underside.
-function arm(root, index) {
-  const count = 21,
-    radial = 10,
+// A single continuous skin and one instanced draw for both sucker rows.
+// The strike follows the original six control points and timing, independent of art.
+function arm(root, index, sculpt) {
+  const main = index === 0,
+    count = sculpt ? 28 : 21,
+    palette = sculpt
+      ? [
+          0x43216d, 0x8b245c, 0xdb356b, 0xff6687, 0xff9390, 0xff708c,
+          0xe33471, 0x922256, 0x462575, 0x5734a4, 0x217bb0, 0x4be7e3,
+          0x3284c9, 0x6658bf, 0x493396, 0x2a195e,
+        ]
+      : [
+          0xaa2768, 0xe84484, 0xff6790, 0xff8b94, 0xf44f77, 0xb22969,
+          0x831666, 0x691953, 0x931853, 0xb3265d,
+        ],
+    radial = palette.length,
     geo = new T.BufferGeometry(),
     colors = [],
-    indices = []
-  for (let i = 0; i <= count; i++)
+    indices = [],
+    angles = [],
+    radius = [],
+    first = sculpt ? 3 : 2,
+    second = sculpt ? 5 : 3
+  for (let i = 0; i <= count; i++) {
+    const u = i / count
+    radius.push((main ? 1.41 : 1.06) * (0.064 + Math.pow(1 - u, 0.56)))
     for (let j = 0; j < radial; j++) {
-      colors.push(
-        ...new T.Color(
-          [
-            0xaa2768, 0xe84484, 0xff6790, 0xff8b94, 0xf44f77, 0xb22969,
-            0x831666, 0x691953, 0x931853, 0xb3265d,
-          ][j],
-        ).toArray(),
-      )
+      const phase = (2 * PI * j) / radial + (sculpt ? 0.36 * sin(7 * u + index) : 0)
+      angles.push(cos(phase), sin(phase))
+      const color = new T.Color(palette[j])
+      if (sculpt) {
+        color.multiplyScalar(0.91 + 0.09 * cos(i * 1.63))
+        if (i % 3 === 1 && j === 9) color.set(0x74e6ed)
+      }
+      colors.push(color.r, color.g, color.b)
       if (i) {
         const a = i * radial + j,
           b = i * radial + ((j + 1) % radial)
         indices.push(a - radial, b - radial, a, b - radial, b, a)
       }
     }
+  }
+  const end = count * radial
+  for (let j = 1; j < radial - 1; j++) indices.push(end, end + j, end + j + 1)
   const pos = new T.Float32BufferAttribute(new Float32Array(colors.length), 3)
+  pos.setUsage(T.DynamicDrawUsage)
   geo.setAttribute('position', pos)
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   const tube = mesh(root, geo, 0xffffff)
   tube.material.vertexColors = true
-  tube.frustumCulled = false
   const cup = new T.InstancedMesh(
-    new T.TorusGeometry(0.21, 0.077, 5, 10),
-    new T.MeshBasicMaterial({ color: 0xffddaf }),
+    sculpt?.geometry ?? new T.TorusGeometry(0.21, 0.077, 5, 10),
+    sculpt?.material ?? new T.MeshBasicMaterial({ color: 0xffddaf }),
     count * 2,
   )
-  cup.frustumCulled = false
+  cup.instanceMatrix.setUsage(T.DynamicDrawUsage)
   root.add(cup)
-  const dummy = new T.Object3D()
+  // An encounter may run for a remote AI. Cull at the site, never from
+  // stale bind-pose bounds. Both reflected poses fit inside this sphere.
+  geo.boundingSphere = cup.boundingSphere = new T.Sphere(new V(0, 5, 0), 29)
+  const dummy = new T.Object3D(),
+    forward = new V(0, 0, 1),
+    normal = new V(),
+    a = new V(),
+    b = new V(),
+    tangent = new V(),
+    offset = main ? 0 : index === 1 ? 4 : -10,
+    path = Array.from({ length: main ? 6 : 5 }, () => new V()),
+    curve = new T.CatmullRomCurve3(path),
+    points = Array.from({ length: count + 1 }, () => new V())
   return (s, t, slam) => {
-    const main = index === 0,
-      sign = s.side
-    const path = main
-      ? [
-          [12, -4, -2],
-          [9.4, 7, -4],
-          [6.4, 13 - 11 * slam, -2],
-          [2.3, 14 - 13.1 * slam, 0.45],
-          [-1, 10 - 9.28 * slam, 1.32],
-          [-1.82, 11.4 - 10.23 * slam, 2.27],
-        ]
-      : [
-          [11, -5, 0],
-          [15, 2, 0],
-          [17 + index, 7, 1],
-          [16 + index + sin(t * 4 + index) * 2, 11 + index * 0.9, 3],
-          [14 + index + sin(t * 4 + index), 9 + index, 4],
-        ]
-    const curve = new T.CatmullRomCurve3(
-      path.map(
-        ([x, y, z], i) =>
-          new V(
-            sign * x,
-            y + 0.38 * sin(t * 5 + i) * (1 - slam),
-            main ? z : z + (index === 1 ? 4 : -10),
-          ),
-      ),
-    )
-    const points = curve.getPoints(count),
-      a = new V(),
-      b = new V(),
-      tangent = new V()
+    if (main) {
+      path[0].set(12, -4, -2)
+      path[1].set(9.4, 7, -4)
+      path[2].set(6.4, 13 - 11 * slam, -2)
+      path[3].set(2.3, 14 - 13.1 * slam, 0.45)
+      path[4].set(-1, 10 - 9.28 * slam, 1.32)
+      path[5].set(-1.82, 11.4 - 10.23 * slam, 2.27)
+    } else {
+      const wave = sin(t * 4 + index)
+      path[0].set(11, -5, 0)
+      path[1].set(15, 2, 0)
+      path[2].set(17 + index, 7, 1)
+      path[3].set(16 + index + wave * 2, 11 + index * 0.9, 3)
+      path[4].set(14 + index + wave, 9 + index, 4)
+    }
+    for (let i = 0; i < path.length; i++) {
+      path[i].x *= s.side
+      path[i].y += 0.38 * sin(t * 5 + i) * (1 - slam)
+      path[i].z += offset
+    }
+    for (let i = 0; i <= count; i++) curve.getPoint(i / count, points[i])
     cup.count = 0
     for (let i = 0; i <= count; i++) {
       tangent
         .subVectors(points[Math.min(i + 1, count)], points[Math.max(i - 1, 0)])
         .normalize()
-      a.set(0, 0, 1).cross(tangent).normalize()
+      a.crossVectors(forward, tangent).normalize()
       b.crossVectors(tangent, a)
-      const p = points[i],
-        r = (main ? 1.41 : 1.06) * (0.064 + Math.pow(1 - i / count, 0.56))
+      const p = points[i], r = radius[i]
       for (let j = 0; j < radial; j++) {
-        const x = cos(j * PI * 0.2),
-          y = sin(j * PI * 0.2)
-        dummy.position
-          .copy(p)
-          .addScaledVector(a, r * x)
-          .addScaledVector(b, r * y)
-        pos.setXYZ(i * radial + j, ...dummy.position.toArray())
-        if ((j === 2 || j === 3) && i < count) {
-          dummy.quaternion.setFromUnitVectors(
-            new V(0, 0, 1),
-            a.clone().multiplyScalar(x).addScaledVector(b, y),
-          )
+        const k = i * radial + j
+        normal.copy(a).multiplyScalar(angles[2 * k]).addScaledVector(b, angles[2 * k + 1])
+        pos.setXYZ(k, p.x + normal.x * r, p.y + normal.y * r, p.z + normal.z * r)
+        if ((j === first || j === second) && i < count) {
+          dummy.position.copy(p).addScaledVector(normal, r)
+          dummy.quaternion.setFromUnitVectors(forward, normal)
           dummy.scale.setScalar(r)
           dummy.updateMatrix()
           cup.setMatrixAt(cup.count++, dummy.matrix)
@@ -133,13 +148,13 @@ function arm(root, index) {
     cup.instanceMatrix.needsUpdate = pos.needsUpdate = true
   }
 }
-export function kraken(s, model, scene) {
+export function kraken(s, model, scene, art) {
   const root = baseGroup(s, scene),
     monster = new T.Group(),
-    mantle = model('Kraken')
+    mantle = art ? art.mantle.clone(false) : model('Kraken')
   root.add(monster)
   monster.add(mantle)
-  const arms = [0, 1, 2].map((i) => arm(monster, i))
+  const arms = [0, 1, 2].map((i) => arm(monster, i, art?.cup))
   const warning = mesh(root, new T.BoxGeometry(9.32, 0.024, 20), 0xff3019, 0.65)
   const splash = ring(root, 1, 0.16, 0xffeb80)
   const pieces = Array.from({ length: 30 }, (_, i) =>

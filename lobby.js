@@ -1,23 +1,21 @@
 import { courses, ids } from './courses.js'
 import { skins } from './lobby-profile.js'
 import { renderCollection } from './lobby-collections.js'
-import { renderTracks, renderPostcard } from './lobby-tracks.js'
+import { landscape, renderTracks, renderPostcard } from './lobby-tracks.js'
+import { coursePosters } from './lobby-art/course-posters.js'
 import { renderCommand } from './lobby-command.js'
 import "./lobby-collections.css"
 import "./lobby-tracks.css"
 import "./lobby-command.css"
 import { animalNames } from './opening.js'
-import japan from './lobby-art/track-japan.webp?inline'
-import egypt from './lobby-art/track-egypt.webp?inline'
-import pirate from './lobby-art/track-pirate.webp?inline'
-import dino from './lobby-art/track-dino.webp?inline'
-import danang from './lobby-art/track-danang.webp?inline'
-const art = { japan, egypt, pirate, dino, danang }
 const labels = {japan:'Đỉnh Phú Sĩ',egypt:'Thung lũng Anubis',pirate:'Vịnh Hải Tặc',dino:'Đảo Khủng Long',danang:'Đà Nẵng · Sông Hàn'}
-const features = {japan:'Cổng chuông & thác cầu vồng',egypt:'Bẫy đá & tượng Anubis',pirate:'Kraken & hải cảng tàu đắm',dino:'T-Rex & miệng núi lửa',danang:'Cầu Rồng & bờ biển Mỹ Khê'}
 const $ = id => document.getElementById(id)
 export function garage(store, options) {
   const container = $('garage'), content = $('garage-content'), model = $('garage-model')
+  // One persistent sprite for the home card, records and course picker. The
+  // panel itself is replaced on each visit, so keep the definitions outside it.
+  if (!$('course-posters')) container.insertAdjacentHTML('afterbegin',
+    `<svg id="course-posters" class="arcade-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${coursePosters}</defs></svg>`)
   const controls = [...container.querySelectorAll('[data-garage-tab]')]
   const linkedCourse = ids.includes(options.course)
   let page = options.mounts ? 'mounts' : linkedCourse ? 'race' : 'home'
@@ -27,6 +25,7 @@ export function garage(store, options) {
   let trial = store.value.skin, busy = false, angle = 0, drag
   let spotlight = 'danang', spotlightTimer
   const spotlights = ['danang', 'dino', 'japan', 'pirate', 'egypt']
+  const spotlightCard = () => `${landscape(spotlight)}<span><small>ĐƯỜNG ĐUA NỔI BẬT</small><b>${labels[spotlight]}</b> <i aria-hidden="true">↗</i></span>`
   const status = (message = '') => {
     $('garage-status').textContent = message
     $('garage-status').hidden = !message
@@ -42,10 +41,8 @@ export function garage(store, options) {
       const tile = content.querySelector('[data-action="feature"]')
       if (!tile || document.hidden || tile.matches(':hover, :focus, :active')) return
       spotlight = spotlights[(spotlights.indexOf(spotlight)+1)%spotlights.length]
-      const img = tile.querySelector('img')
-      img.src = art[spotlight]
-      tile.querySelector('b').textContent = labels[spotlight]
-      img.animate([{opacity:.25,scale:1.06}, {opacity:1,scale:1}], {duration:520, easing:'ease-out'})
+      tile.innerHTML = spotlightCard()
+      tile.querySelector('.r9-landscape').animate?.([{opacity:.25,scale:1.06}, {opacity:1,scale:1}], {duration:520, easing:'ease-out'})
     }, 7000)
   }
   options.systemMotion?.addEventListener?.('change',motion)
@@ -54,10 +51,6 @@ export function garage(store, options) {
     const raceScroll = page === 'race' ? content.querySelector('.garage-tracklist')?.scrollTop : 0
     container.dataset.page = page
     const career = options.career?.snapshot()
-    if (page === 'race' && container.dataset.coursePreview !== course) {
-      container.dataset.coursePreview = course
-      container.style.setProperty('--course-art', `url("${art[course]}")`)
-    }
     const levelBadge = $('garage-level')
     if (levelBadge && career) {
       levelBadge.textContent = `CẤP ${career.level}`
@@ -78,9 +71,9 @@ export function garage(store, options) {
     if (page === 'home') content.innerHTML = `
       <h1 class="sr-only" tabindex="-1">Sảnh chính Sakura Sky Cup</h1>
       <button type="button" class="garage-cta" data-action="race"><span><b>ĐUA THƯỜNG</b><small>Đua với 5 đối thủ máy</small></span><strong aria-hidden="true">❯❯</strong></button>
-      <button type="button" class="garage-spotlight" data-action="feature"><img src="${art[spotlight]}" alt=""><span><small>ĐƯỜNG ĐUA NỔI BẬT</small><b>${labels[spotlight]}</b> <i aria-hidden="true">↗</i></span></button>`
+      <button type="button" class="garage-spotlight" data-action="feature">${spotlightCard()}</button>`
     if (page === 'race') {
-      const ctx = {course,busy,courses,ids,art,labels,features,p,career,store}
+      const ctx = {course,busy,courses,ids,labels,p,career,store}
       content.innerHTML = renderTracks(ctx)
       const postcard = container.querySelector('.race-postcard')
       if (postcard) postcard.innerHTML = renderPostcard(ctx)
@@ -88,7 +81,7 @@ export function garage(store, options) {
     if (['mounts','skins','inventory'].includes(page))
       content.innerHTML = renderCollection(page,{p,trial,item})
     if (['profile','settings'].includes(page))
-      content.innerHTML = renderCommand(page,{p,career,store,profilesTab,settingsTab,labels,art,animalNames})
+      content.innerHTML = renderCommand(page,{p,career,store,profilesTab,settingsTab,labels,animalNames})
     if (raceScroll) content.querySelector('.garage-tracklist').scrollTop = raceScroll
     motion()
     options.update?.(p)
