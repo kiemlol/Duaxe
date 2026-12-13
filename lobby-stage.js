@@ -82,3 +82,51 @@ export function showroom(renderer, player, element, reduced, rideHeight) {
     },
   }
 }
+
+// The loader is shared with the race, which can start before the showroom's
+// request has settled. Only the current visit may take ownership of the rig.
+export function mountPreview({ load, report, angle, raf = requestAnimationFrame, cancel = cancelAnimationFrame }) {
+  let active = false, generation = 0, frame = null, studio
+  const release = () => {
+    if (frame !== null) cancel(frame)
+    frame = null
+    studio?.close()
+    studio = undefined
+  }
+  return (enabled) => {
+    if (active === enabled) return
+    active = enabled
+    const token = ++generation
+    if (!enabled) {
+      release()
+      report('idle')
+      return
+    }
+    report('loading')
+    let displayed = false
+    function fallback() {
+      if (generation !== token) return
+      release()
+      report('poster')
+    }
+    function draw(now) {
+      if (generation !== token) return
+      frame = null
+      try {
+        if (studio.draw(now, angle()) && !displayed) {
+          displayed = true
+          report('3d')
+        }
+        frame = raf(draw)
+      } catch {
+        fallback()
+      }
+    }
+    load().then(ready => {
+      if (generation !== token) return
+      studio = ready
+      studio.open()
+      frame = raf(draw)
+    }).catch(fallback)
+  }
+}

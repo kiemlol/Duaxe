@@ -19,7 +19,7 @@ import './islands.css'
 import './lobby.css'
 import { garage } from './lobby.js'
 import { profileStore, qualityRatio, skins, timeLabel } from './lobby-profile.js'
-import { showroom, paintLivery, clearMountDye } from './lobby-stage.js'
+import { showroom, mountPreview, paintLivery, clearMountDye } from './lobby-stage.js'
 import {
   launchWindow,
   tiers,
@@ -76,13 +76,17 @@ import {
 } from './world.js'
 const $ = (id) => document.getElementById(id)
 const clamp = T.MathUtils.clamp, mix = T.MathUtils.lerp
-const prefs = profileStore()
-const reduced = { get matches() { return prefs.value.motion || matchMedia('(prefers-reduced-motion: reduce)').matches } }
 const link = new URLSearchParams(location.search)
+const prefs = profileStore(undefined, link.get('mount'))
+if (link.has('mount')) {
+  const current = new URL(location.href)
+  current.searchParams.delete('mount')
+  try { history.replaceState(history.state,'',current.href) } catch {}
+}
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const reduced = { get matches() { return prefs.value.motion || systemMotion.matches } }
 const queryMap = ids.includes(link.get('map')) ? link.get('map') : null
-if (/^[0-8]$/.test(link.get('mount') || '')) prefs.set({mount:Number(link.get('mount'))})
-let renderer, models, lineup, stage, state = 'lobby', firstRequest, frameId, lobbyVolume
-let desiredSkin = skins[prefs.value.skin]
+let renderer, models, lineup, state = 'lobby', firstRequest, lobbyVolume
 let raceHandler = id => new Promise((resolve,reject) => { firstRequest({id,resolve,reject}) })
 function resize() {
   if (!renderer || state === 'lobby') return
@@ -92,7 +96,6 @@ function resize() {
   camera.updateProjectionMatrix()
 }
 function updateLoadout(p,skin) {
-  desiredSkin = skin
   if (!lineup) return
   const player = lineup[0], previous = player.kind
   if (previous!==p.mount) {
@@ -101,31 +104,35 @@ function updateLoadout(p,skin) {
   }
   paintLivery(player,skin)
 }
+const setPreview = mountPreview({
+  load: prepareModels,
+  report: status => lobby.preview(status),
+  angle: () => lobby.angle,
+})
 const lobby = garage(prefs,{
   course:queryMap,
-  inventory:location.hash==='#mounts',
-  start(id) { audio(); return raceHandler(id) },
-  update(p,skin) {
-    if(lobbyVolume!==p.volume) { lobbyVolume=p.volume; setVolume(p.volume/100) }
+  mounts:location.hash==='#mounts',
+  systemMotion,
+  start(id) {
+    setPreview(false)
+    audio()
+    return raceHandler(id)
+  },
+  update(p) {
+    if (lobbyVolume !== p.volume) { lobbyVolume=p.volume; setVolume(p.volume/100) }
     document.body.dataset.throttle=p.throttle?'on':'off'
-    updateLoadout(p,skin); resize()
+    // Trial palettes are 2D. Never recolor an AI rig or commit an unconfirmed skin.
+    updateLoadout(p,skins[p.skin])
+  },
+  onRoute: page => {
+    setPreview(page === 'mounts')
+    if (page !== 'mounts' && location.hash === '#mounts') {
+      try { history.replaceState(history.state,'',location.pathname+location.search) } catch {}
+    }
   },
 })
-function beginPreview() {
-  if (!stage || frameId) return
-  stage.open()
-  const render = (now) => {
-    if (state !== 'lobby') { frameId=undefined; return }
-    if (stage.draw(now,lobby.angle)) lobby.preview(true)
-    frameId=requestAnimationFrame(render)
-  }
-  frameId=requestAnimationFrame(render)
-}
-function leavePreview() {
-  if (frameId) cancelAnimationFrame(frameId)
-  frameId=undefined
-  stage?.close()
-}
+// Initial deep links are handled after garage() creates its DOM and API.
+setPreview(lobby.page === 'mounts')
 function prepareModels() {
   return models ??= (async () => {
     if (!renderer) {
@@ -135,18 +142,14 @@ function prepareModels() {
     }
     await initModels()
     lineup=Array.from({length:9},(_,i)=>({i,...rider(i)}))
-    updateLoadout(prefs.value,desiredSkin)
-    stage=showroom(renderer,lineup[0],lobby.model,()=>reduced.matches,rideHeight)
-    if (state==='lobby') beginPreview()
+    updateLoadout(prefs.value,skins[prefs.value.skin])
+    return showroom(renderer,lineup[0],lobby.model,()=>reduced.matches,rideHeight)
   })().catch(error=>{models=undefined;throw error})
 }
 const waitRace=()=>new Promise(resolve=>{
   firstRequest=resolve
 })
 let pending=waitRace()
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if (state==='lobby') prepareModels().catch(()=>lobby.preview(false))
-}))
 let openingRequest
 while (true) {
   openingRequest=await pending
@@ -155,7 +158,6 @@ while (true) {
     await prepareModels()
     progress(84,'Đang dựng '+courses[openingRequest.id].name)
     activate(await getCourse(openingRequest.id))
-    leavePreview()
     break
   } catch(error) {
     console.warn(error)
@@ -177,8 +179,7 @@ syncCourse()
 function rememberSelection() {
   const url = new URL(location.href)
   url.searchParams.set('map', courseId)
-  if (me.kind) url.searchParams.set('mount', String(me.kind))
-  else url.searchParams.delete('mount')
+  url.searchParams.delete('mount')
   url.hash = ''
   try {
     history.replaceState(history.state, '', url.href)
@@ -1439,14 +1440,14 @@ function returnToGarage() {
   $('menu').close()
   reset()
   mode('lobby')
+  cancelAnimationFrame(raceFrame)
   const url=new URL(location.href)
   url.searchParams.delete('map')
   url.searchParams.delete('mount')
   url.hash=''
   try { history.replaceState(history.state,'',url.href) } catch {}
-  document.title='Sakura Sky Cup • Ga ra tay đua'
+  document.title='Sakura Sky Cup • Sảnh chính'
   lobby.show(courseId)
-  beginPreview()
 }
 $('garageReturn').onclick=$('pauseLobby').onclick=returnToGarage
 raceHandler=async id=>{
@@ -1454,7 +1455,6 @@ raceHandler=async id=>{
   try {
     progress(84,'Đang dựng '+courses[id].name)
     const track=await getCourse(id)
-    leavePreview()
     activate(track)
     reset()
     syncCourse()
@@ -1462,6 +1462,8 @@ raceHandler=async id=>{
     lines.visible=petals.visible=false
     rememberSelection()
     startIntro()
+    last = performance.now()
+    raceFrame = requestAnimationFrame(loop)
   } catch(error) {
     console.warn(error)
     throw Error('Chưa thể tải đường đua. Kiểm tra kết nối và thử lại.')
@@ -1476,7 +1478,7 @@ let last = performance.now()
 function loop(now) {
   let dt = Math.min(0.16, (now - last) * 0.001)
   last = now
-  if (state === 'lobby') { requestAnimationFrame(loop); return }
+  if (state === 'lobby') return
   if (post.active()) post.tick(dt)
   else if (state === 'gallery') gallery.tick(dt)
   else if (state === 'intro') {
@@ -1516,6 +1518,6 @@ function loop(now) {
       music(speed, state === 'racing', courseId, lap === 3)
     }
   }
-  requestAnimationFrame(loop)
+  raceFrame = requestAnimationFrame(loop)
 }
-requestAnimationFrame(loop)
+let raceFrame = requestAnimationFrame(loop)

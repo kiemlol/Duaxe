@@ -18,17 +18,25 @@ export function normalizeProfile(raw) {
     cinematic: d.cinematic !== false,
   }
 }
-export function profileStore(storage) {
+// A legacy race URL can select a mount for this visit, but only an explicit
+// equip action may replace the saved mount (not a skin or sound setting).
+export function profileStore(storage, linkedMount = null) {
   const getStorage = () => storage === undefined ? globalThis.localStorage : storage
   let value = { ...defaults }
   const session = new Map()
   try { value = normalizeProfile(JSON.parse(getStorage().getItem(PROFILE_KEY))) } catch {}
+  let guestMount = typeof linkedMount === 'string' && /^[0-8]$/.test(linkedMount)
+    ? Number(linkedMount) : null
+  const current = () => guestMount === null ? value : { ...value, mount: guestMount }
+  let selected = current()
   return {
-    get value() { return value },
+    get value() { return selected },
     set(patch) {
+      if (Number.isInteger(patch.mount) && patch.mount >= 0 && patch.mount < 9) guestMount = null
       value = normalizeProfile({ ...value, ...patch })
       try { getStorage().setItem(PROFILE_KEY, JSON.stringify(value)) } catch {}
-      return value
+      selected = current()
+      return selected
     },
     best(key) {
       try {

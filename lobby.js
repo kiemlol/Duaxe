@@ -2,7 +2,7 @@ import { courses, ids } from './courses.js'
 import { skins, timeLabel } from './lobby-profile.js'
 import { animalNames } from './opening.js'
 import { catalog } from './powers.js'
-import hayate from './lobby-art/hayate.webp?inline'
+import { icon } from './arsenal.js'
 import japan from './lobby-art/track-japan.webp?inline'
 import egypt from './lobby-art/track-egypt.webp?inline'
 import pirate from './lobby-art/track-pirate.webp?inline'
@@ -15,30 +15,66 @@ const $ = id => document.getElementById(id)
 export function garage(store, options) {
   const container = $('garage'), content = $('garage-content'), model = $('garage-model')
   const controls = [...container.querySelectorAll('[data-garage-tab]')]
-  let page = 'home', course = ids.includes(options.course) ? options.course : 'danang'
-  let trial = store.value.skin, busy = false, inventory = 'collection', angle = 0, drag
+  const linkedCourse = ids.includes(options.course)
+  let page = options.mounts ? 'mounts' : linkedCourse ? 'race' : 'home'
+  let course = linkedCourse ? options.course : 'danang'
+  let trial = store.value.skin, busy = false, angle = 0, drag
+  let spotlight = 'danang', spotlightTimer
+  const spotlights = ['danang', 'dino', 'japan', 'pirate', 'egypt']
   const status = (message = '') => {
     $('garage-status').textContent = message
     $('garage-status').hidden = !message
   }
-  $('garage-poster').src = hayate
   const getSkin = () => skins[page === 'skins' ? trial : store.value.skin]
   const focusTitle = () => content.querySelector('h1')?.focus({ preventScroll:true })
+  const motion = () => {
+    const reduce = store.value.motion || options.systemMotion?.matches
+    container.dataset.motion = reduce ? 'reduced' : 'full'
+    clearInterval(spotlightTimer)
+    if (page !== 'home' || reduce) return
+    spotlightTimer = setInterval(() => {
+      const tile = content.querySelector('[data-action="feature"]')
+      if (!tile || document.hidden || tile.matches(':hover, :focus, :active')) return
+      spotlight = spotlights[(spotlights.indexOf(spotlight)+1)%spotlights.length]
+      const img = tile.querySelector('img')
+      img.src = art[spotlight]
+      tile.querySelector('b').textContent = labels[spotlight]
+      img.animate([{opacity:.25,scale:1.06}, {opacity:1,scale:1}], {duration:520, easing:'ease-out'})
+    }, 7000)
+  }
+  options.systemMotion?.addEventListener?.('change',motion)
+  container.dataset.preview = 'idle'
   function render(focus = false) {
+    const raceScroll = page === 'race' ? content.querySelector('.garage-tracklist')?.scrollTop : 0
     container.dataset.page = page
+    if (page === 'race' && container.dataset.coursePreview !== course) {
+      container.dataset.coursePreview = course
+      container.style.setProperty('--course-art', `url("${art[course]}")`)
+      for (const [id, text] of [
+        ['garage-course-name', labels[course]],
+        ['garage-course-feature', features[course]],
+        ['garage-course-length', courses[course].length.toLocaleString('vi-VN') + ' m'],
+      ]) {
+        const el = $(id)
+        if (el) el.textContent = text
+      }
+    }
     container.dataset.skin = page==='skins' ? trial : store.value.skin
     const p = store.value, skin = getSkin()
     container.style.setProperty('--livery', skin.color)
     $('garage-mount').textContent = animalNames[p.mount]
-    $('garage-equipped').textContent = (page === 'skins' && trial !== p.skin ? 'THỬ • ' : '') + skin.name
+    if (page === 'mounts') {
+      $('garage-poster').style.backgroundPosition = `${(p.mount%3)*50}% ${Math.floor(p.mount/3)*50}%`
+      if (container.dataset.preview !== '3d') model.setAttribute('aria-label', 'Ảnh mẫu: ' + animalNames[p.mount])
+    }
+    $('garage-equipped').textContent = skins[p.skin].name
     $('garage-back').hidden = page === 'home'
-    $('garage-kicker').textContent = {home:'TRUNG TÂM ĐIỀU PHỐI', race:'CHỌN ĐƯỜNG ĐUA', skins:'XƯỞNG TÙY CHỈNH', inventory:'BỘ SƯU TẬP', profile:'THÀNH TÍCH CÁ NHÂN', settings:'TÙY CHỌN TRÒ CHƠI'}[page]
+    $('garage-kicker').textContent = {home:'SẢNH CHÍNH', race:'CHỌN ĐƯỜNG ĐUA', mounts:'ĐỘI HÌNH XUẤT PHÁT', skins:'XƯỞNG TÙY CHỈNH', inventory:'BỘ SƯU TẬP', profile:'THÀNH TÍCH CÁ NHÂN', settings:'TÙY CHỌN TRÒ CHƠI'}[page]
     for (const b of controls) b.setAttribute('aria-pressed', String(b.dataset.garageTab === page))
     if (page === 'home') content.innerHTML = `
-      <span class="garage-eyebrow">01 / CHẾ ĐỘ CHƠI</span><h1 tabindex="-1">LÊN ĐƯỜNG<span>!</span></h1>
-      <p>Qua cổng torii, băng cầu Rồng, thoát khỏi T-Rex. Chọn đường đua của bạn.</p>
+      <h1 class="sr-only" tabindex="-1">Sảnh chính Sakura Sky Cup</h1>
       <button type="button" class="garage-cta" data-action="race"><span><b>ĐUA THƯỜNG</b><small>Đua với 5 đối thủ máy</small></span><strong aria-hidden="true">❯❯</strong></button>
-      <button type="button" class="garage-spotlight" data-action="feature"><img src="${art.danang}" alt=""><span><small>ĐIỂM ĐẾN NỔI BẬT</small><b>Đà Nẵng · Sông Hàn</b> <i aria-hidden="true">↗</i></span></button>`
+      <button type="button" class="garage-spotlight" data-action="feature"><img src="${art[spotlight]}" alt=""><span><small>ĐƯỜNG ĐUA NỔI BẬT</small><b>${labels[spotlight]}</b> <i aria-hidden="true">↗</i></span></button>`
     if (page === 'race') content.innerHTML = `
       <h1 tabindex="-1">Đua thường</h1><p>6 tay đua · 3 vòng · Có vật phẩm</p>
       <div class="garage-tracklist" aria-label="Các đường đua">${ids.map((id) => `
@@ -50,12 +86,26 @@ export function garage(store, options) {
       <div class="garage-swatches" aria-label="Các skin">${Object.entries(skins).map(([id,s]) => `
         <button type="button" data-skin="${id}" style="--swatch:${s.color}" aria-pressed="${trial===id}"><i aria-hidden="true"></i><b>${s.name}</b><small>${p.skin===id?'Đang trang bị':'Đã sở hữu'}</small></button>`).join('')}</div>
       <p class="garage-skin-desc">${skin.text}</p>
-      <button type="button" class="garage-cta garage-cta-small" data-action="equip" ${p.skin===trial?'disabled':''}><span><b>${p.skin===trial?'ĐANG TRANG BỊ':'TRANG BỊ'}</b><small>${skin.name}</small></span><strong aria-hidden="true">✓</strong></button>`
+      <button type="button" class="garage-cta garage-cta-small" data-action="equip" ${p.skin===trial?'disabled':''}><span><b>${p.skin===trial?'ĐANG TRANG BỊ':'TRANG BỊ'}</b><small>${skin.name}</small></span><strong aria-hidden="true">✓</strong></button>
+      ${trial===p.skin ? '<button type="button" data-action="mounts" class="garage-link">Xem trên thú cưỡi ›</button>' : ''}`
+    if (page === 'mounts') content.innerHTML = `
+      <h1 tabindex="-1">Thú cưỡi</h1><p>Chọn để trang bị · 9 thú cưỡi</p>
+      <div class="garage-collection">${animalNames.map((name,k) => `
+        <button type="button" data-mount="${k}" aria-pressed="${p.mount===k}">
+          <i aria-hidden="true">${String(k+1).padStart(2,'0')}</i><span>${name}</span>
+          <small>${p.mount===k?'Đang cưỡi':'Trang bị'}</small>
+        </button>`).join('')}</div>
+      <button type="button" data-action="skins" class="garage-link">Đổi skin ›</button>`
     if (page === 'inventory') content.innerHTML = `
       <h1 tabindex="-1">Túi đồ</h1>
-      <div class="garage-toggle"><button type="button" data-inventory="collection" aria-pressed="${inventory==='collection'}">Thú cưỡi &amp; skin</button><button type="button" data-inventory="items" aria-pressed="${inventory==='items'}">Vật phẩm đua</button></div>
-      ${inventory === 'collection' ? `<p>9 thú cưỡi · 4 skin sẵn dùng</p><div class="garage-collection">${animalNames.map((name,k) => `<button type="button" data-mount="${k}" aria-pressed="${p.mount===k}"><i aria-hidden="true">${String(k+1).padStart(2,'0')}</i><span>${name}</span><small>${p.mount===k?'Đang cưỡi':'Trang bị'}</small></button>`).join('')}</div><button type="button" data-action="skins" class="garage-link">Mở bộ sưu tập skin ›</button>` : `<p>Nhặt trong trận, không tích trữ sau khi về đích.</p><div class="garage-catalog">${Object.values(catalog).map(([name,color,desc])=>`<div><b>${name}</b><small>${desc}</small></div>`).join('')}</div>`}
-      `
+      <div class="garage-toggle">
+        <button type="button" data-action="mounts" class="garage-link">Thú cưỡi · ${animalNames[p.mount]} ›</button>
+        <button type="button" data-action="skins" class="garage-link">Skin · ${skin.name} ›</button>
+      </div>
+      <p>Vật phẩm nhặt trong trận, không tích trữ sau khi về đích.</p>
+      <div class="garage-catalog">${Object.entries(catalog).map(([key,[name,color,desc]])=>
+        `<div style="--accent:${color}">${icon(key).replace('<svg ', '<svg width="42" height="42" ')}<span><b>${name}</b><small>${desc}</small></span></div>`
+      ).join('')}</div>`
     if (page === 'profile') content.innerHTML = `
       <h1 tabindex="-1">Hồ sơ</h1><p>Hayate · Kỷ lục trên trình duyệt này</p>
       <div class="garage-records">${ids.map(id => {
@@ -72,15 +122,20 @@ export function garage(store, options) {
         <label class="garage-check"><span><b>Cảnh giới thiệu</b><small>Tắt để vào đếm ngược ngay</small></span><input type="checkbox" data-pref="cinematic" ${p.cinematic?'checked':''}></label>
         <label class="garage-check"><span><b>Giảm chuyển động</b><small>Tắt xoay tự động và rung máy quay</small></span><input type="checkbox" data-pref="motion" ${p.motion?'checked':''}></label>
       </div><div class="garage-controls">Bàn phím: W A S D · Shift drift · F vật phẩm<br>Điện thoại: chạm nút lái, ga, drift trên màn hình.</div>`
-    options.update?.(p, skin)
+    if (raceScroll) content.querySelector('.garage-tracklist').scrollTop = raceScroll
+    motion()
+    options.update?.(p)
     if (focus) focusTitle()
   }
   function open(next, focus = true) {
     if (busy) return
     if (next==='skins' && page!=='skins') trial = store.value.skin
+    if (next !== 'mounts') drag = null
     page = next
     status()
+    content.scrollTop = 0
     render(focus)
+    options.onRoute?.(page)
   }
   function restoreFocus(selector) {
     content.querySelector(selector)?.focus({ preventScroll:true })
@@ -97,14 +152,10 @@ export function garage(store, options) {
       return restoreFocus(`[data-course="${course}"]`)
     }
     if (b.dataset.skin) {
+      status()
       trial = b.dataset.skin
       render()
       return restoreFocus(`[data-skin="${trial}"]`)
-    }
-    if (b.dataset.inventory) {
-      inventory = b.dataset.inventory
-      render()
-      return restoreFocus(`[data-inventory="${inventory}"]`)
     }
     if (b.dataset.mount != null) {
       store.set({mount:Number(b.dataset.mount)})
@@ -112,8 +163,8 @@ export function garage(store, options) {
       status('Đã trang bị ' + animalNames[store.value.mount] + '.')
       return restoreFocus(`[data-mount="${store.value.mount}"]`)
     }
-    if (b.dataset.action === 'feature') { course = 'danang'; return open('race') }
-    if (['race','skins'].includes(b.dataset.action)) return open(b.dataset.action)
+    if (b.dataset.action === 'feature') { course = spotlight; return open('race') }
+    if (['race','skins','mounts'].includes(b.dataset.action)) return open(b.dataset.action)
     if (b.dataset.action === 'equip') {
       store.set({skin:trial})
       render()
@@ -142,7 +193,8 @@ export function garage(store, options) {
     const value = input.type === 'checkbox' ? input.checked : input.type === 'range' ? Number(input.value) : input.value
     store.set({[input.dataset.pref]:value})
     if (input.type === 'range') $('garage-vol-label').textContent = value + '%'
-    options.update?.(store.value,getSkin())
+    if (input.dataset.pref === 'motion') motion()
+    options.update?.(store.value)
   }
   content.addEventListener('input', preference)
   model.addEventListener('pointerdown', (e) => {
@@ -155,14 +207,16 @@ export function garage(store, options) {
   addEventListener('keydown', (event)=> {
     if (document.body.dataset.mode==='lobby' && event.key==='Escape' && page!=='home') open('home')
   })
-  if (options.inventory) open('inventory', false)
-  else if (options.course) open('race', false)
-  else render()
+  render()
   return {
-    model, get angle() { return angle }, get skin() { return getSkin() },
-    preview(live) {
-      container.dataset.preview = live ? '3d' : 'poster'
-      model.setAttribute('aria-label',live ? 'Mô hình tay đua. Kéo để xoay.' : 'Ảnh mẫu Hayate và hạc đỉnh đỏ.')
+    model,
+    get page() { return page },
+    get angle() { return angle },
+    preview(status) {
+      container.dataset.preview = status
+      const note = $('garage-preview-label')
+      if (note) note.textContent = status === 'loading' ? 'ĐANG TẢI 3D…' : status === 'poster' ? 'ẢNH MẪU' : ''
+      model.setAttribute('aria-label', status === '3d' ? 'Mô hình tay đua. Kéo để xoay.' : 'Ảnh mẫu: ' + animalNames[store.value.mount])
     },
     show(id) {
       if (ids.includes(id)) course=id

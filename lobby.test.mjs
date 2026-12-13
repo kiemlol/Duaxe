@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {PROFILE_KEY, defaults, skins, normalizeProfile, profileStore, qualityRatio, timeLabel} from './lobby-profile.js'
-import {paintLivery, clearMountDye} from './lobby-stage.js'
+import {paintLivery, clearMountDye, mountPreview} from './lobby-stage.js'
 import {courses,ids} from './courses.js'
 function memory(initial={}) {
   const map = new Map(Object.entries(initial))
@@ -65,4 +65,85 @@ test('one livery paints just the player meshes and is reversible when changing m
   paintLivery(player,skins.original)
   assert.equal(sash.geometry,g)
   assert.equal(pilot.geometry,g)
+})
+
+test('a linked mount lasts one visit and never overwrites an equip on a skin or settings save', () => {
+  const storage = memory()
+  profileStore(storage).set({mount:3})
+  const guest = profileStore(storage, '7')
+  assert.equal(guest.value.mount, 7)
+  assert.equal(profileStore(storage).value.mount, 3)
+  guest.set({skin:'night',volume:30})
+  assert.equal(guest.value.mount, 7)
+  assert.equal(profileStore(storage).value.mount, 3)
+  assert.equal(profileStore(storage).value.skin, 'night')
+  guest.set({mount:0})
+  assert.equal(guest.value.mount, 0)
+  assert.equal(profileStore(storage).value.mount, 0)
+  assert.equal(profileStore(storage, '1.0').value.mount, 0)
+})
+function fakePreview() {
+  const log = [], frames = new Map(), pending = []
+  let id = 0
+  const studio = {
+    open() { log.push('open') },
+    draw(time,angle) { log.push([time,angle]); return true },
+    close() { log.push('close') },
+  }
+  const active = mountPreview({
+    load: () => new Promise((resolve,reject) => pending.push({resolve:()=>resolve(studio),reject})),
+    report: message => log.push(message),
+    angle: () => 2,
+    raf: callback => { frames.set(++id,callback); return id },
+    cancel: key => frames.delete(key),
+  })
+  const tick = now => {
+    const queued = [...frames.values()]
+    frames.clear()
+    queued.forEach(callback=>callback(now))
+  }
+  return { log, frames, pending, active, tick }
+}
+test('opening and closing a mount tab mid-load cannot steal the race canvas or player', async () => {
+  const {log,frames,pending,active} = fakePreview()
+  active(false)
+  assert.equal(pending.length,0)
+  active(true)
+  active(false)
+  pending[0].resolve()
+  await Promise.resolve()
+  assert.deepEqual(log,['loading','idle'])
+  assert.equal(frames.size,0)
+})
+test('only the latest showroom visit can animate; closing cancels every future frame', async () => {
+  const {log,frames,pending,active,tick} = fakePreview()
+  active(true)
+  active(false)
+  active(true)
+  active(true)
+  assert.equal(pending.length,2)
+  pending[0].resolve()
+  pending[1].resolve()
+  await Promise.resolve()
+  tick(80)
+  tick(120)
+  assert.equal(frames.size,1)
+  active(false)
+  tick(200)
+  assert.deepEqual(log,['loading','idle','loading','open',[80,2],'3d',[120,2],'close','idle'])
+  assert.equal(frames.size,0)
+})
+test('a WebGL failure returns to the poster and remains retryable', async () => {
+  const {log,pending,active,tick} = fakePreview()
+  active(true)
+  pending[0].reject(new Error('unavailable'))
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.deepEqual(log,['loading','poster'])
+  active(false)
+  active(true)
+  pending[1].resolve()
+  await Promise.resolve()
+  tick(80)
+  assert.equal(log.at(-1),'3d')
 })

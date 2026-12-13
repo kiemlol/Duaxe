@@ -10,7 +10,7 @@ const drawings = {
     '<g transform="rotate(21 32 32)"><ellipse cx="32" cy="32" rx="21" ry="29" fill="#10ae99"/><ellipse cx="32" cy="32" rx="16" ry="26" fill="#211554" stroke="#91ffec" stroke-width="3.8"/><path d="M22 47C10 23 38 7 41 29Q35 26 33 40Q32 49 22 47Z" fill="#9a4bff" stroke="none"/><ellipse cx="30" cy="32" rx="6" ry="10" fill="#2e1a60" stroke="#e6a9ff"/></g><path d="M28 37L42 27L41 20L60 20L55 38L49 33L30 41Z" fill="#fff7bf"/><path d="M9 18L11 10L14 17L21 19L14 21L11 28L9 21L2 19ZM46 47L48 41L50 47L56 49L50 51L47 56L45 51L40 49Z" fill="white" stroke="none"/>',
   swap: '<path d="M3 35Q2 10 32 11V2L55 19L32 35V25Q15 24 3 35Z" fill="#ff7727"/><path d="M7 26Q13 11 35 14V8L47 18L34 16Q16 16 7 26Z" fill="#ffe16c" stroke="none"/><path d="M61 29Q61 54 32 53V62L9 45L32 28V38Q48 39 61 29Z" fill="#1edddc"/><path d="M15 45L29 34V41Q45 42 54 37Q48 45 26 45L27 40Z" fill="#c1ffff" stroke="none"/>',
 }
-const icon = (key) =>
+export const icon = (key) =>
   '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17132e" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round">' +
   drawings[key] +
   '</g></svg>'

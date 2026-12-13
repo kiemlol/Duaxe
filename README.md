@@ -172,8 +172,8 @@ Vẽ lại hàng dừa ven biển, bổ sung bàng nhiều tầng tán và phư�
 
 T‑Rex, thảm thực vật tiền sử, hóa thạch, núi lửa và đạo cụ đua đều có mẫu mới. Bố cục, đường chạy và luật đua cũ giữ nguyên. Xem [nguồn và cách tích hợp](models/dino-v1/README.md).
 
-## Sảnh chính (Ga ra tay đua)
+## Sảnh chính Sakura Sky Cup
 
-- Trang chủ mở thẳng vào ga ra. Chọn **Đua thường** để xem 5 đường đua, rồi **Xuất phát** mới chuẩn bị cảnh đường đua. Link `?map=dino` chọn sẵn Đảo Khủng Long nhưng vẫn chờ người chơi xuất phát.
-- **Túi đồ** trang bị thú cưỡi và có hướng dẫn vật phẩm nhặt trong trận. **Skin** thử màu trên mô hình; chỉ **Trang bị** mới lưu và áp dụng màu vào đường đua. **Hồ sơ** đọc kỷ lục cá nhân đã lưu của mỗi map. Cài đặt và trang bị lưu trên từng trình duyệt, không cần tài khoản.
-- Nếu trình duyệt không có WebGL 2, sảnh và các nút vẫn dùng được với ảnh mẫu, nhưng đua 3D cần WebGL 2.
+- Mở game vào sảnh arcade với tranh nền và hoạt ảnh 2D. Chọn **Đua thường**, chọn một trong 5 đường đua rồi bấm **Xuất phát**. Liên kết `?map=dino` chọn sẵn Đảo Khủng Long mà không tự xuất phát.
+- **Thú cưỡi** là nơi duy nhất trong sảnh hiển thị mô hình 3D có thể xoay; `#mounts` mở thẳng mục này. Game chỉ nạp dữ liệu mô hình khi mở Thú cưỡi hoặc bắt đầu đua. Nếu trình duyệt không hỗ trợ WebGL 2, phòng Thú cưỡi dùng ảnh mẫu và vẫn cho chọn trang bị; cuộc đua 3D cần WebGL 2.
+- **Skin** dùng bảng màu 2D để thử màu; chọn **Trang bị** để lưu và áp dụng khi đua. **Túi đồ** là nơi tra vật phẩm dùng trong trận. **Hồ sơ** giữ kỷ lục riêng của từng map. Cài đặt, trang bị và kỷ lục lưu trên từng trình duyệt, không cần tài khoản. Link cũ kèm `mount` chỉ áp dụng trong phiên, không tự ghi đè thú cưỡi đã lưu.
