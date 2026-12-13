@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { gunzipSync } from 'three/addons/libs/fflate.module.js'
+import { danangTreeNames, danangBoatNames, hasDanangV4Trees, danangTreePlanting } from './danang-coast-v4.js'
 
 // Blender packs are Vite assets. Do not fetch them when visiting the other four maps.
 const urls = {
@@ -15,6 +16,10 @@ const expected = {
   scenery: ['PalmA', 'PalmB', 'TreeBougainvillea', 'ShopHouseA', 'ShopHouseB', 'CoastalHotel', 'BeachPavilion', 'LifeguardTower', 'BasketBoat'],
   terrain: ['SonTraHeadland', 'CoastalDunes', 'CathedralPink', 'DragonDeck'],
 }
+const optional = {
+  trees: [new URL('./models/danang-v4/danang-trees.glb.gz', import.meta.url).href, danangTreeNames],
+  boats: [new URL('./models/danang-v4/danang-boats.glb.gz', import.meta.url).href, danangBoatNames],
+}
 let loading
 export const danangBlenderAssets = Object.values(expected).flat()
 export function getDanangBlender() {
@@ -23,20 +28,25 @@ export function getDanangBlender() {
     const offline = typeof document === 'undefined'
       ? null : document.getElementById('danangBlenderData')
     const embedded = offline ? JSON.parse(offline.textContent) : null
-    loading = Promise.all(
-      Object.entries(urls).map(async ([key, url]) => {
-        const res = await fetch(embedded?.[key] ?? url)
-        if (!res.ok) throw new Error('Không mở được mô hình '+key+' (HTTP '+res.status+')')
-        const compressed = await res.arrayBuffer()
-        const bytes = gunzipSync(new Uint8Array(compressed))
-        const asset = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
-        return expected[key].map((id) => {
-          const object = asset.scene.getObjectByName(id)
-          if (!object) throw new Error('Missing Blender collection: ' + id)
-          return [id, object]
-        })
-      }),
-    ).then((pairs) => new Map(pairs.flat())).catch((error) => {
+    async function loadPack(key, url, names) {
+      const res = await fetch(embedded?.[key] ?? url)
+      if (!res.ok) throw new Error('Không mở được mô hình '+key+' (HTTP '+res.status+')')
+      const compressed = await res.arrayBuffer()
+      const bytes = gunzipSync(new Uint8Array(compressed))
+      const asset = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
+      return names.map((id) => {
+        const object = asset.scene.getObjectByName(id)
+        if (!object) throw new Error('Missing Blender collection: ' + id)
+        return [id, object]
+      })
+    }
+    loading = Promise.all([
+      ...Object.entries(urls).map(([key,url])=>loadPack(key,url,expected[key])),
+      ...Object.entries(optional).map(([key,[url,names]])=>loadPack(key,url,names).catch(error=>{
+        console.warn('Đà Nẵng: dùng đồ họa dự phòng cho '+key, error)
+        return []
+      })),
+    ]).then((pairs) => new Map(pairs.flat())).catch((error) => {
       loading = undefined
       throw error
     })
@@ -174,7 +184,18 @@ export function mountDanangBlender({scene,frame,assets}) {
     [908,1,29,.91],[1015,1,27.5,1],[1056,1,26.9,.85],[1095,1,30,1.16],[1139,1,29,.91],
     [1196,1,38,1.4],[1280,1,43,1.11]])
     road('CoastalHotel',d,side,offset,s,-2.10)
-  for(let i=0;i<38;i++){
+  if(hasDanangV4Trees(assets)) {
+    for(const {asset,d,side,offset,scale,width,angle} of danangTreePlanting()){
+      const f=frame(d), p=f.at(side*offset)
+      // Match the planted/verge strip, then recess the root a few centimeters.
+      p.y=Math.max(-.83,p.y-(offset-7)*.27)-.10
+      const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle)
+      const matrix=new T.Matrix4().compose(p,q,new T.Vector3(scale*width,scale,scale*width))
+      const key=asset+' / '+Math.floor(d/70)
+      if(!batches.has(key))batches.set(key,{asset,transforms:[]})
+      batches.get(key).transforms.push(matrix)
+    }
+  } else for(let i=0;i<38;i++){
     const d=734+i*12.05
     if(d>921&&d<999)continue
     const s=i%4===1?1:-1

@@ -163,3 +163,7 @@ Cảm hứng thắng cảnh: [Cầu Rồng](https://danangfantasticity.com/en/pl
 ### V3: mô hình Blender
 
 Bộ Cầu Rồng, cầu Sông Hàn, nhà phố, cảnh bãi biển và địa hình mới được dựng bằng Blender. Xem [nguồn mô hình và cách xuất lại](models/danang-v3/README.md). Đường đua và các chướng ngại/sự kiện giữ nguyên.
+
+### V4: cây và tàu thuyền Mỹ Khê
+
+Vẽ lại hàng dừa ven biển, bổ sung bàng nhiều tầng tán và phượng vĩ. Đội tàu cá, ghe lưới và thúng chai ngoài Mỹ Khê là cảnh nền chuyển động, không tính va chạm trong cuộc đua. Hai cây cầu V3, quỹ đạo đua và các sự kiện giữ nguyên. Xem [nguồn Blender và cách xuất lại](models/danang-v4/README.md).

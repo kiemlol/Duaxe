@@ -36,7 +36,7 @@ function lettering(texture) {
   })
 }
 
-export function buildDanangLandscape({ scene, frame, texture, blender = null }) {
+export function buildDanangLandscape({ scene, frame, texture, blender = null, treesV4 = false, boatsV4 = false }) {
   // Isolated seed: a detail added to the boardwalk must not move a pickup.
   let seed = 78651
   const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
@@ -349,7 +349,7 @@ export function buildDanangLandscape({ scene, frame, texture, blender = null }) 
     if(i%3!==1) parasol(f,2,.63,i%2?'#e86a51':'#248587')
   }
   finish('Mỹ Khê • chòi cứu hộ và bãi tắm')
-  for(const [x,z,tint] of [[483,-250,'#fd8766'],[512,-223,'#e1a539'],[493,-123,'#a8eeeb'],[486,-67,'#d86c53'],[521,18,'#e4aa61']]){
+  if(!boatsV4) for(const [x,z,tint] of [[483,-250,'#fd8766'],[512,-223,'#e1a539'],[493,-123,'#a8eeeb'],[486,-67,'#d86c53'],[521,18,'#e4aa61']]){
     const f=(a,y,b)=>V(x+b+a*.23,y-2,z+a)
     box(f,0,.34,0,8.1,.83,2.41,'#623c39')
     box(f,0,.75,0,8.59,.25,2.59,ivory)
@@ -384,9 +384,11 @@ export function buildDanangLandscape({ scene, frame, texture, blender = null }) 
   }
   for(let d=1141;d<1365;d+=5.2){
     const f=row(d,-1,15.7,-.93), h=range(2.7,9)
-    crown(f(0,h*.22,2),range(3.5,6),h,range(3.1,5.2),pick(['#6f8178','#637471','#6f807e']))
-    crown(f(0,h*.76,2.2),range(2.6,4.1),h*.47,3.85,pick(green))
-    if(rng()<.63)shadeTree(f(0,-.4,-2.88),range(3.8,6.8))
+    if(!treesV4){
+      crown(f(0,h*.22,2),range(3.5,6),h,range(3.1,5.2),pick(['#6f8178','#637471','#6f807e']))
+      crown(f(0,h*.76,2.2),range(2.6,4.1),h*.47,3.85,pick(green))
+      if(rng()<.63)shadeTree(f(0,-.4,-2.88),range(3.8,6.8))
+    }
     const g=row(d,1,12.7,-.63)
     for(let k=0;k<5;k++){
       const p=g(range(-3,3),-.28,range(-.47,2.3))
@@ -397,7 +399,7 @@ export function buildDanangLandscape({ scene, frame, texture, blender = null }) 
   }
   for(let d=1669;d<1769;d+=8.2){
     const f=row(d,-1,13.7,-.36)
-    shadeTree(f(0,-.65,0),range(5,8))
+    if(!treesV4)shadeTree(f(0,-.65,0),range(5,8))
     if(rng()<.6)flowers(f,-1.41,.14,-1,5)
   }
   finish('Bờ tây • hoa giấy')

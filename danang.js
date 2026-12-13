@@ -2,6 +2,7 @@ import { buildDanangRoad } from './danang-road-v2.js'
 import { buildDanangLandscape } from './danang-landscape-v2.js'
 import * as T from 'three'
 import { mountDanangBlender } from './danang-assets-v3.js'
+import { DANANG_SEA_LEVEL, danangShoreX, hasDanangV4Boats, hasDanangV4Trees, mountDanangFleet } from './danang-coast-v4.js'
 
 const PI = Math.PI
 const between = (d, a, b) => d >= a && d < b
@@ -99,7 +100,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
   // Graded floodwalls, promenade and layered wet-to-dry beach profile.
   const west=z=>15+3.1*Math.sin(z*.024)+2.5*Math.sin(z*.012+.8)
   const east=z=>253+3.45*Math.cos(z*.021)+2.2*Math.sin(z*.013)
-  const shore=z=>472+4.8*Math.sin(z*.013+.65)+3.4*Math.sin(z*.032)
+  const shore=danangShoreX
   for(let z=-530;z<295;z+=5) {
     const Z=z+5
     const quad=(x,X,y,Y,ink)=>face(v(x(z),y,z),v(X(z),Y,z),v(X(Z),Y,Z),v(x(Z),y,Z),ink)
@@ -185,7 +186,7 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
         #include <fog_fragment>
       }`,
   }))
-  water.rotation.x=-PI/2;water.position.set(167,-2.05,-106);scene.add(water)
+  water.rotation.x=-PI/2;water.position.set(167,DANANG_SEA_LEVEL,-106);scene.add(water)
 
   for(const [start,end,tint] of (blender ? [[1390,1454,'#566e7f'],[1582,1630,'#566e7f']] : [[424,704,'#b67840'],[1390,1630,'#566e7f']]))
     for(let d=start;d<end;d+=32){
@@ -267,7 +268,9 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
   }
   batch()
   }
-  const inherited = buildDanangLandscape({scene,frame,gap,L,TAKEOFF,LANDING,texture,rnd,blender})
+  const treesV4 = hasDanangV4Trees(blender), boatsV4 = hasDanangV4Boats(blender)
+  const inherited = buildDanangLandscape({scene,frame,gap,L,TAKEOFF,LANDING,texture,rnd,blender,treesV4,boatsV4})
+  const sailFleet = mountDanangFleet(scene,blender)
   if(blender){
     const replaced = /nhà phố|Nhà thờ hồng|Mỹ Khê • (khách sạn|hàng dừa|chòi cứu hộ)|triền núi|Bảng hiệu/
     for(const o of inherited.children)if(replaced.test(o.name))o.visible=false
@@ -392,5 +395,8 @@ export function buildDanang({scene,frame,gap,L,pads,face,batch,TAKEOFF,LANDING,t
   sign(745,-9.5,2.4,5.35,1.54,'MỸ KHÊ','ĐƯỜNG VEN BIỂN','#8feadd')
   sign(1175,9,2.65,5.63,1.7,'SƠN TRÀ','KHÚC CUA VEN NÚI','#c2e9ad')
   sign(1365,-9.55,2.5,6.2,1.78,'SÔNG HÀN','KHU VỰC PHÁO HOA','#ffb2aa')
-  return (_d,t)=>{water.material.uniforms.uTime.value=t}
+  return (_d,t)=>{
+    water.material.uniforms.uTime.value=t
+    sailFleet(t)
+  }
 }

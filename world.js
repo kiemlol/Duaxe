@@ -13,6 +13,7 @@ import { buildIslands, islandSky } from './islands.js'
 import { buildEgypt } from './egypt.js'
 import { buildDanang, danangSky, danangHeight } from './danang.js'
 import { getDanangBlender } from './danang-assets-v3.js'
+import { hasDanangV4Boats, hasDanangV4Trees } from './danang-coast-v4.js'
 import { createDanangEvents } from './danang-events.js'
 import { createSky } from './sky.js'
 import { library, progress } from './library.js'
@@ -237,6 +238,7 @@ export function swapMounts(a, b) {
 // Every track captures its own distances, obstacles, scenery and random seed.
 export let courseId,
   blenderArt,
+  danangSeaArt,
   egypt,
   L,
   wrap,
@@ -264,6 +266,7 @@ export function activate(track) {
   ;({
     courseId,
     blenderArt,
+    danangSeaArt,
     egypt,
     L,
     wrap,
@@ -1141,7 +1144,8 @@ async function createCourse(courseId, background) {
     root: scene,
     fog,
     courseId,
-    blenderArt: !!blender,
+    blenderArt: !blender ? 0 : hasDanangV4Trees(blender) && hasDanangV4Boats(blender) ? 4 : 3,
+    danangSeaArt: hasDanangV4Boats(blender),
     egypt,
     L,
     wrap,

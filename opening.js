@@ -8,9 +8,11 @@ import {
   rideHeight,
   egypt,
   courseId,
+  danangSeaArt,
   wrap,
 } from './world.js'
 import { note } from './audio.js'
+import { danangCoastShot } from './danang-coast-v4.js'
 export const animalNames = [
   'Hạc đỉnh đỏ',
   'Cáo ba đuôi',
@@ -155,7 +157,7 @@ export function makeOpening(renderer, rs) {
           courses[courseId].length.toLocaleString('vi-VN') + ' M   •   3 VÒNG',
         ],
         ['TOÀN CẢNH', courses[courseId].point, ''],
-        ['ĐƯỜNG BAY', courses[courseId].air, ''],
+        [danangSeaArt ? 'NGOÀI KHƠI' : 'ĐƯỜNG BAY', courses[courseId].air, ''],
       ]
       let [label, name, detail] = tags[k] || [
         pilot.i ? 'TAY ĐUA   /   0' + (k - 2) : 'BẠN   /   06',
@@ -201,6 +203,10 @@ export function makeOpening(renderer, rs) {
             pos=fr.at(26-8*q,9+2*q,10+10*q)
             look=frame(449+31*q).at(-10.1,7.45+1.3*q)
           }
+        } else if (danangSeaArt) {
+          const coast = danangCoastShot(a)
+          pos = coast.pos
+          look = coast.look
         } else {
           pos = fr.at(17-12*a, 14-4*a, -27+18*a)
           look = fr.at(-5, 2.2, 34+15*a)

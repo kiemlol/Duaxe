@@ -127,7 +127,7 @@ function syncCourse() {
   document.title = courses[courseId].name + ' • Sakura Sky Cup'
   if(courseId==='danang') {
     $('danang').querySelector('small').textContent = blenderArt
-      ? '1.800 m · BLENDER V3'
+      ? `1.800 m · BLENDER V${blenderArt}`
       : '1.800 m · ĐỒ HỌA DỰ PHÒNG'
   }
   for (const id of ids) {
