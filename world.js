@@ -16,6 +16,7 @@ import { getDanangBlender } from './danang-assets-v3.js'
 import { hasDanangV4Boats, hasDanangV4Trees } from './danang-coast-v4.js'
 import { createDanangEvents } from './danang-events.js'
 import { dinoPackNames, getDinoArt, lightDinoArt } from './dino-art.js'
+import { makeDinoBatches, updateDinoBatches } from './dino-lod.js'
 import { createSky } from './sky.js'
 import { library, progress } from './library.js'
 const atlas = {}
@@ -603,15 +604,21 @@ async function createCourse(courseId, background) {
       m: new T.Matrix4().compose(a.at(x, y), q, new V(s, s, s)),
     })
   }
+  const dinoBatches=[]
   function instances() {
     for (let [name, objects] of Object.entries(props)) {
       const authored = dinoModels?.get(name)
-      const layers=authored ? [authored.geometry] : atlas[name]
+      if(authored){
+        dinoBatches.push(...makeDinoBatches({scene,name,objects,full:authored,
+          far:dinoModels.get(name+'Far'),wrap}))
+        continue
+      }
+      const layers=atlas[name]
       layers.forEach((geo, i) => {
-        let mesh = new T.InstancedMesh(geo, authored?.material ?? (i ? ink : solid), objects.length)
+        let mesh = new T.InstancedMesh(geo, i ? ink : solid, objects.length)
         mesh.frustumCulled = false
         scene.add(mesh)
-        groups.push({ mesh, objects, end: i ? 73 : 199, gradeBank: !!authored && name==='Bank' })
+        groups.push({ mesh, objects, end: i ? 73 : 199 })
       })
     }
   }
@@ -1069,12 +1076,12 @@ async function createCourse(courseId, background) {
       gifts.push(o)
     }
   }
-  const warmBanks=new T.Color(.91,.44,.37), forestBanks=new T.Color(1,1,1)
   function updateWorld(d, t, clock, sweep = false) {
     if(!sweep)valley?.previewRex?.(null,t)
-    if (island || danang) valley.scenery(d, t, clock, sweep)
-    else if (!egypt) animateObstacles(d, t, clock)
-    for (let { mesh, objects, end, gradeBank } of groups) {
+    if (island || danang) valley.scenery(d,t,clock,sweep,dino?camera.position:null)
+    if(dinoBatches.length)updateDinoBatches(dinoBatches,d,gap,sweep,valley.sites,camera.position)
+    if (!island && !danang && !egypt) animateObstacles(d,t,clock)
+    for (let { mesh, objects, end } of groups) {
       let n = 0
       for (let obj of objects) {
         let dist = gap(obj.d - d)
@@ -1083,19 +1090,10 @@ async function createCourse(courseId, background) {
             dist < (sweep ? end + 20 : end)) ||
           (valley &&
             valley.sites.some((s) => s.live && Math.abs(gap(s.d - obj.d)) < 58))
-        ){
-          mesh.setMatrixAt(n,obj.m)
-          if(gradeBank){
-            const p=wrap(obj.d)
-            const hot=(p>695&&p<1040)||(p>1600&&p<1840)
-            mesh.setColorAt(n,hot?warmBanks:forestBanks)
-          }
-          n++
-        }
+        )mesh.setMatrixAt(n++,obj.m)
       }
       mesh.count = n
       mesh.instanceMatrix.needsUpdate = true
-      if(gradeBank&&n)mesh.instanceColor.needsUpdate=true
     }
     for (let o of gifts) {
       let z = gap(o.d - d)

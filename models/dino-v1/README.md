@@ -20,3 +20,9 @@ blender -b -t 4 -P models/dino-v1/props.py -- --out /tmp/dino-props --render
 ```
 
 Bỏ `--render` nếu chỉ cần `.blend` và gói game. Mở file T‑Rex rồi kéo timeline từ khung 1 đến 49 để xem mẫu animation bước chân và há hàm. Chép các gói `dino-*.glb.gz` vào thư mục này, sau đó chạy build.
+
+## Hiệu năng Đảo Khủng Long
+
+Không thay đổi các mesh chi tiết nhìn gần. Cây, vòm xương, đá, bờ đảo và núi lửa dùng mức lưới nhẹ ở xa. Các cụm tĩnh chỉ ghi ma trận một lần; từng camera tự loại bỏ cụm ngoài khung. Mốc vào/ra cách nhau 14 m để không đổi mức lưới liên tục khi xe dao động gần ngưỡng. Mô hình T‑Rex và các vùng cảnh báo không giảm chi tiết. Tái tạo gói nhẹ bằng `blender -b -P models/dino-v1/lod.py`.
+
+Bài kiểm tra hình học lấy mẫu cách 10 m trên cùng quỹ đạo và cùng camera: trung bình cảnh tĩnh từ khoảng 226 nghìn xuống 147 nghìn tam giác (camera chính), và từ 304 nghìn xuống 134 nghìn (góc nhìn phía sau). Đây là khối lượng hình học mô phỏng, không phải toàn bộ cảnh hoặc FPS trên thiết bị.

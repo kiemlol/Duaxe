@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { createEncounters } from './guardians.js'
 import { kraken, dinosaur, dinosaurPreview, obstacles } from './wildlife.js'
+import { dinoVolcanoLod } from './dino-lod.js'
 const { cos, sin, PI } = Math
 export function islandSky(dino) {
   const canvas = document.createElement('canvas')
@@ -292,7 +293,7 @@ function bridge(env, sites) {
 }
 function landscape(env) {
   const { put, frame, scene, L, dino, rnd, texture, dinoModels } = env
-  const peaks = []
+  const peaks = [], setVolcanoDistances=[]
   const centerline = Array.from({ length: L / 8 }, (_, i) => frame(i * 8).p)
   const clear = (p, r) =>
     !centerline.some((v) => (v.x - p.x) ** 2 + (v.z - p.z) ** 2 < r * r)
@@ -361,6 +362,8 @@ function landscape(env) {
       const newVolcano=dinoModels?.has('Volcano')
       const scale=newVolcano ? 1.02 + (1+sin(d*.72))*.053 : 1.13
       const peak=placement('Volcano',d,x,-5,scale,newVolcano ? .58*cos(d*.217) : 0)
+      const far=dinoModels?.get('VolcanoFar')
+      if(far)setVolcanoDistances.push(dinoVolcanoLod(peak,far))
       peaks.push(peak.position.clone().add(new T.Vector3(0,newVolcano ? 35.4*scale : 40,0)))
     }
   } else {
@@ -433,9 +436,10 @@ function landscape(env) {
   ash.frustumCulled = false
   ash.count = 0
   scene.add(ash)
-  return (d, t) => {
+  return (d, t, view) => {
     let i = 0
     const p = frame(d).p
+    for(const set of setVolcanoDistances)set(view??p)
     for (const pos of peaks) {
       if (pos.distanceTo(p) > 188) continue
       for (let k = 0; k < 23; k++) {
@@ -485,9 +489,9 @@ export function buildIslands(env) {
       if(d!==null)animate.hide()
     }
   }
-  valley.scenery = (d, t, clock) => {
+  valley.scenery = (d, t, clock, _sweep, view) => {
     sea(t)
-    decor(d, t)
+    decor(d,t,view)
     animate(clock, d)
   }
   return valley

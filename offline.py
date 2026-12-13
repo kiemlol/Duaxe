@@ -15,7 +15,7 @@ blender = {kind:data(asset) for kind in ('dragon','han','scenery','terrain','tre
            for asset in (out/'assets').glob(f'danang-{kind}*.gz')}
 if blender:
     html=html.replace('</body>', '<script id="danangBlenderData" type="application/json">'+json.dumps(blender)+'</script></body>')
-dino = {kind:data(asset) for kind in ('rex','flora','geology','props')
+dino = {kind:data(asset) for kind in ('rex','flora','geology','props','lod')
         for asset in (out/'assets').glob(f'dino-{kind}*.gz')}
 if dino:
     html=html.replace('</body>', '<script id="dinoBlenderData" type="application/json">'+json.dumps(dino)+'</script></body>')

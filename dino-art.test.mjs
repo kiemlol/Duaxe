@@ -27,12 +27,12 @@ const frame=d=>{
     q:new T.Quaternion(),at:(x=0,y=0,z=0)=>new T.Vector3(x,y,-d-z)}
 }
 
-test('all 18 Blender meshes load with local pivots, finite paint and bounded transfer',async()=>{
+test('all 18 full models and six distance meshes load with local pivots and finite paint',async()=>{
   const {assets,warns}=await graphics()
   assert.deepEqual(warns,[])
-  assert.equal(assets.size,18)
+  assert.equal(assets.size,24)
   let xfer=0
-  for(const key of Object.keys(dinoPackNames))xfer+=(await readFile(root(key))).length
+  for(const key of [...Object.keys(dinoPackNames),'lod'])xfer+=(await readFile(root(key))).length
   assert.ok(xfer<3_550_000,`compressed bytes ${xfer}`)
   for(const [name,mesh] of assets){
     assert.ok(mesh.isMesh&&mesh.material.vertexColors,name)
@@ -115,7 +115,7 @@ test('the same T-Rex encounter timing and lane consequences apply across the old
 
 test('a missing scene-art pack does not disable the other Blender models',async()=>{
   const {assets,warns}=await graphics('geology')
-  assert.equal(assets.size,15)
+  assert.equal(assets.size,21)
   assert.ok(!assets.has('Volcano')&&assets.has('RexHead')&&assets.has('Gift'))
   assert.equal(warns.length,1)
   assert.match(warns[0][0],/geology/)

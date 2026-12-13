@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { gunzipSync } from 'three/addons/libs/fflate.module.js'
+import { dinoFarNames } from './dino-lod.js'
 
 export const dinoPackNames={
   rex:['RexTorso','RexHead','RexJaw','RexLeg','RexTail'],
@@ -8,11 +9,13 @@ export const dinoPackNames={
   geology:['Volcano','Rock','Bank'],
   props:['Meteor','LavaVent','Cinder','AshPuff','Turn','Gift','DinoGate'],
 }
+const allNames={...dinoPackNames, lod:dinoFarNames}
 const urls={
   rex:new URL('./models/dino-v1/dino-rex.glb.gz',import.meta.url).href,
   flora:new URL('./models/dino-v1/dino-flora.glb.gz',import.meta.url).href,
   geology:new URL('./models/dino-v1/dino-geology.glb.gz',import.meta.url).href,
   props:new URL('./models/dino-v1/dino-props.glb.gz',import.meta.url).href,
+  lod:new URL('./models/dino-v1/dino-lod.glb.gz',import.meta.url).href,
 }
 const selfLit=new Set(['LavaVent','Cinder'])
 let loading
@@ -20,6 +23,7 @@ export function makeDinoMaterials() {
   return {
     stone:new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.91}),
     organic:new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86}),
+    distant:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
     glow:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),
   }
 }
@@ -38,11 +42,11 @@ export function getDinoArt() {
       if(!response.ok)throw Error('HTTP '+response.status)
       const bytes=gunzipSync(new Uint8Array(await response.arrayBuffer()))
       const {scene}=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
-      return dinoPackNames[key].map(name=>{
+      return allNames[key].map(name=>{
         const part=scene.getObjectByName(name)
         if(!part?.isMesh || part.children.length || !part.geometry.getAttribute('color'))
           throw Error('Mô hình không hợp lệ: '+name)
-        part.material=selfLit.has(name) ? materials.glow :
+        part.material=key==='lod' ? materials.distant : selfLit.has(name) ? materials.glow :
           key==='props' || key==='geology' ? materials.stone : materials.organic
         return [name,part]
       })
